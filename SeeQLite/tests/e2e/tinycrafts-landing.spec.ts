@@ -211,6 +211,43 @@ test('keeps the landing catalogue usable at 200% zoom', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+for (const view of ['list', 'grid'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`the markV arrow and changelog open separate destinations in ${view} view (${theme})`, async ({ page }) => {
+      await openLanding(page, viewports[3]);
+      if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+      await page.getByRole('button', { name: view, exact: true }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-view', view);
+      await page.waitForFunction(() => (
+        !CSS.supports('selector(:active-view-transition)') ||
+        !document.documentElement.matches(':active-view-transition')
+      ));
+
+      const card = page.locator('article.specimen').filter({ has: page.getByRole('link', { name: existingSpecimens[1].name }) });
+      const arrow = card.locator('.open-chip > span');
+      await arrow.scrollIntoViewIfNeeded();
+      const box = await arrow.boundingBox();
+      if (!box) throw new Error('markV Open arrow is missing');
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await arrow.evaluate(async (element) => {
+        const animations = element.parentElement!.getAnimations();
+        await Promise.all(animations.map((animation) => animation.finished));
+      });
+      await page.mouse.click(x, y);
+      await expect(page).toHaveURL(`${landingOrigin}/markv/`, { timeout: 1500 });
+      await expect(page).toHaveTitle(/markV|Markdown Viewer/i);
+
+      await openLanding(page, viewports[3]);
+      await expect(page.locator('html')).toHaveAttribute('data-view', view);
+      await card.getByRole('link', { name: 'changelog' }).click();
+      await expect(page).toHaveURL(`${landingOrigin}/markv/changelog/`);
+      await expect(page).toHaveTitle(/changelog/i);
+    });
+  }
+}
+
 test('resolves the direct SeeQLite route as an app document', async ({ page }) => {
   const response = await page.goto(`${landingOrigin}/seeqlite/`);
   expect(response?.status()).toBe(200);
@@ -247,7 +284,7 @@ function resolveStaticFile(pathname: string): string | null {
 
   const [base, relativePath] = pathname.startsWith('/seeqlite/')
     ? [seeqliteDist, pathname.slice('/seeqlite/'.length) || 'index.html']
-    : [siteRoot, pathname.slice(1)];
+    : [siteRoot, pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '')];
   const candidate = resolve(base, relativePath);
   const relativeCandidate = relative(base, candidate);
   if (relativeCandidate.startsWith(`..${sep}`) || relativeCandidate === '..' || relativeCandidate.includes(`${sep}..${sep}`)) return null;

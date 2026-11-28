@@ -470,6 +470,11 @@
         inset: 0;
       }
 
+      /* Let the stretched title link receive clicks through the animated chip. */
+      .has-sublinks .open-chip {
+        pointer-events: none;
+      }
+
       .specimen-link:focus-visible {
         outline: none;
       }
