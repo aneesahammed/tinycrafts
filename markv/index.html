@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-VyC2dfPoRpS9Jp1Zjhb7VkDi/FA6i5pbI5lcurlt5eU=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-vR9AxPc0e0mURWAXbWvvAFvHy8AkQuJ9mO+G6l45V8o=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -6289,7 +6289,7 @@
         left: 0;
         height: 100vh;
         height: 100dvh;
-        width: min(320px, 100vw);
+        width: var(--lib-w);
         background: var(--bg-subtle);
         border-right: 1px solid var(--border-default);
         z-index: 9997;
@@ -6313,6 +6313,34 @@
         visibility: visible;
         transform: translateX(0);
         transition-delay: 0s;
+      }
+      .lib-resize {
+        position: absolute;
+        inset: 0 0 0 auto;
+        z-index: 1;
+        width: 12px;
+        cursor: col-resize;
+        touch-action: none;
+      }
+      .lib-resize::after {
+        content: "";
+        position: absolute;
+        inset: calc(50% - 14px) 1px auto auto;
+        width: 3px;
+        height: 28px;
+        border-radius: 2px;
+        background: var(--border-default);
+      }
+      .lib-resize:is(:hover, :focus-visible)::after,
+      .library-resizing .lib-resize::after {
+        background: var(--lib-accent);
+      }
+      .lib-resize:focus-visible {
+        outline: 2px solid var(--lib-accent);
+        outline-offset: -2px;
+      }
+      body.library-resizing #main {
+        transition-property: margin-right;
       }
       /* Contents arrive just after the edge, as one piece. */
       .lib-header,
@@ -6345,7 +6373,6 @@
         .lib-drawer {
           top: var(--toolbar-h, 52px);
           height: calc(100dvh - var(--toolbar-h, 52px));
-          width: var(--lib-w);
           /* Under the toolbar (10) and every dialog. */
           z-index: 9;
         }
@@ -9875,6 +9902,15 @@
           <button type="button" data-action="move-down">Move down</button>
           <button type="button" data-action="remove-folder">Remove from library</button>
         </div>
+        <div
+          id="libraryResizeHandle"
+          class="lib-resize"
+          role="separator"
+          tabindex="0"
+          aria-label="Resize Files sidebar"
+          aria-orientation="vertical"
+          aria-controls="libraryDrawer"
+        ></div>
       </aside>
 
       <main class="main" id="main">
@@ -23531,9 +23567,70 @@ Return JSON only.`;
           setLibraryOpenState(false);
         }
 
+        function wireLibraryResize(handle) {
+          const root = document.documentElement;
+          let preferredWidth;
+          let width;
+          let min;
+          let max;
+          let startX;
+          let startWidth;
+
+          function applyWidth(value) {
+            width = Math.round(clampNumber(value, min, max));
+            root.style.setProperty("--lib-w", width + "px");
+            handle.setAttribute("aria-valuenow", String(width));
+            handle.setAttribute("aria-valuetext", width + " pixels");
+            return width;
+          }
+
+          function syncWidth() {
+            const viewport = root.clientWidth;
+            const docked = isLibraryDocked();
+            // Keep room for the two 280px columns in Split mode.
+            const available = docked ? viewport - 560 : Math.max(320, viewport - 24);
+            max = Math.min(640, viewport, available);
+            min = Math.min(240, max);
+            handle.setAttribute("aria-valuemin", String(min));
+            handle.setAttribute("aria-valuemax", String(max));
+            applyWidth(preferredWidth ?? (docked ? 300 : 320));
+          }
+
+          handle.addEventListener("pointerdown", function (event) {
+            if (event.button !== 0 || !event.isPrimary) return;
+            event.preventDefault();
+            startX = event.clientX;
+            startWidth = width;
+            handle.setPointerCapture(event.pointerId);
+            document.body.classList.add("library-resizing");
+          });
+          handle.addEventListener("pointermove", function (event) {
+            if (!handle.hasPointerCapture(event.pointerId)) return;
+            if (event.clientX === startX && width === startWidth) return;
+            preferredWidth = applyWidth(startWidth + event.clientX - startX);
+          });
+          handle.addEventListener("lostpointercapture", function () {
+            document.body.classList.remove("library-resizing");
+          });
+          handle.addEventListener("keydown", function (event) {
+            const next = {
+              ArrowLeft: width - 16,
+              ArrowRight: width + 16,
+              Home: min,
+              End: max,
+            }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            preferredWidth = applyWidth(next);
+          });
+          window.addEventListener("resize", syncWidth);
+          syncWidth();
+        }
+
         function wireLibraryUi() {
           if (libraryUiWired || !syncLibraryRefs()) return;
           libraryUiWired = true;
+          wireLibraryResize(document.getElementById("libraryResizeHandle"));
 
           els.libraryToggleBtn.addEventListener("click", function () {
             if (state.libraryIsOpen) {

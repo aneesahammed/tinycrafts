@@ -65,6 +65,51 @@ test("the docked sidebar never blurs, dims or modal-traps the document", () => {
   assert.ok(html.indexOf('id="libraryDrawer"') < html.indexOf('id="main"'));
 });
 
+test("the sidebar resizes from the grab point and keeps its width within the window", () => {
+  const listeners = {};
+  const attributes = {};
+  const classes = new Set();
+  const widths = new Map();
+  const root = { clientWidth: 1280, style: { setProperty: widths.set.bind(widths) } };
+  let captured;
+  const handle = {
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+    setAttribute: (name, value) => { attributes[name] = value; },
+    setPointerCapture: (id) => { captured = id; },
+    hasPointerCapture: (id) => captured === id,
+  };
+  const ctx = runtime(
+    {
+      document: {
+        documentElement: root,
+        body: { classList: { add: classes.add.bind(classes), remove: classes.delete.bind(classes) } },
+      },
+      window: handle,
+      isLibraryDocked: () => root.clientWidth >= 901,
+    },
+    [functionSource("clampNumber"), functionSource("wireLibraryResize")],
+  );
+  ctx.wireLibraryResize(handle);
+  const pointer = { pointerId: 1, button: 0, isPrimary: true, preventDefault() {} };
+  assert.equal(widths.get("--lib-w"), "300px");
+  listeners.pointerdown({ ...pointer, clientX: 294 });
+  listeners.pointermove({ ...pointer, clientX: 494 });
+  assert.equal(widths.get("--lib-w"), "500px");
+  assert.equal(attributes["aria-valuenow"], "500");
+  captured = undefined;
+  listeners.lostpointercapture();
+  assert.equal(classes.has("library-resizing"), false);
+
+  root.clientWidth = 497;
+  listeners.resize();
+  assert.equal(widths.get("--lib-w"), "473px");
+  root.clientWidth = 1280;
+  listeners.resize();
+  assert.equal(widths.get("--lib-w"), "500px");
+  listeners.keydown({ key: "End", preventDefault() {} });
+  assert.equal(widths.get("--lib-w"), "640px");
+});
+
 test("reading stats are generated content, not toolbar chrome", () => {
   const toolbar = between('<header class="toolbar"', "</header>");
   assert.doesNotMatch(toolbar, /wordCount/);
