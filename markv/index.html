@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-vR9AxPc0e0mURWAXbWvvAFvHy8AkQuJ9mO+G6l45V8o=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-kf7QmyJgP1eB8mysQJVdL2uNwmIR3/lIXE8qVjmi2DM=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -6582,6 +6582,39 @@
         min-height: 0;
         overflow: auto;
         padding: 6px 8px 24px;
+      }
+      .lib-body.windows-scrollbar {
+        /* Keep the native thumb clear of the 12px sidebar resize handle. */
+        margin-right: 12px;
+      }
+      @media (forced-colors: none) {
+        .windows-scrollbar {
+          --lib-thumb: transparent;
+        }
+        .windows-scrollbar.is-scrolling {
+          --lib-thumb: var(--fg-muted);
+        }
+        .windows-scrollbar::-webkit-scrollbar {
+          width: 10px;
+        }
+        .windows-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .windows-scrollbar::-webkit-scrollbar-button {
+          display: none;
+        }
+        .windows-scrollbar::-webkit-scrollbar-thumb {
+          background: var(--lib-thumb);
+          border: 2px solid transparent;
+          background-clip: padding-box;
+          border-radius: 6px;
+        }
+        @supports not selector(::-webkit-scrollbar) {
+          .windows-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: var(--lib-thumb) transparent;
+          }
+        }
       }
       .lib-empty {
         padding: 32px 18px 24px;
@@ -23631,6 +23664,16 @@ Return JSON only.`;
           if (libraryUiWired || !syncLibraryRefs()) return;
           libraryUiWired = true;
           wireLibraryResize(document.getElementById("libraryResizeHandle"));
+          if (window.MarkVAiHelp?.detectPlatform(navigator) === "windows") {
+            const list = els.libraryBody;
+            list.classList.add("windows-scrollbar");
+            let idleTimer;
+            list.addEventListener("scroll", function () {
+              list.classList.add("is-scrolling");
+              clearTimeout(idleTimer);
+              idleTimer = setTimeout(() => list.classList.remove("is-scrolling"), 700);
+            }, { passive: true });
+          }
 
           els.libraryToggleBtn.addEventListener("click", function () {
             if (state.libraryIsOpen) {
