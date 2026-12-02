@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-iciLl9es6edugauRUrhs4B8VeXR62zQ2O+NlVPMEFpo=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-rs9wGnFTpiPLr/Fm67R0ikzieAsodDFVVhGi+7VXFzI=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -24033,7 +24033,33 @@ Return JSON only.`;
           // only the mark: keep both out of tab order.
           els.libraryRail.inert = open;
           els.libraryRailToggle.inert = open;
+          const holdPlace = isLibraryDocked() ? readingPlaceHolder() : null;
           document.body.classList.toggle("library-open", open);
+          if (holdPlace) holdPlace();
+        }
+
+        // Docking narrows the page, so the column can rewrap and the text
+        // under the reader would slide away, frame by frame, while #main
+        // eases over. The browser's scroll anchoring stands down for that
+        // margin change, so pin the first block below the toolbar to where
+        // it sat until the page stops moving.
+        function readingPlaceHolder() {
+          const main = document.getElementById("main");
+          const body =
+            els.previewPane && els.previewPane.querySelector(".markdown-body");
+          if (!main || !body || isEditModeActive()) return null;
+          const toolbar = document.querySelector(".toolbar");
+          const edge = toolbar ? toolbar.getBoundingClientRect().bottom : 0;
+          const anchor = Array.prototype.find.call(body.children, function (el) {
+            return el.getBoundingClientRect().bottom > edge;
+          });
+          if (!anchor) return null;
+          const top = anchor.getBoundingClientRect().top;
+          return function hold() {
+            const drift = anchor.getBoundingClientRect().top - top;
+            if (Math.abs(drift) >= 1) window.scrollBy(0, drift);
+            if (main.getAnimations().length) window.requestAnimationFrame(hold);
+          };
         }
 
         // The pinned mark is the toggle people see at every width; the
