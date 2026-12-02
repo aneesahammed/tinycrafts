@@ -22,6 +22,7 @@ const rootItems = [
 
 const staticToolItems = [
   'markv/index.html',
+  'markv/html-preview.html',
   'markv/manifest.webmanifest',
   'markv/sw.js',
   'markv/assets',

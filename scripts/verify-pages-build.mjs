@@ -20,6 +20,7 @@ const requiredFiles = [
   'assets/icons/favicon.ico',
   'assets/icons/favicon.svg',
   'markv/index.html',
+  'markv/html-preview.html',
   'markv/manifest.webmanifest',
   'markv/sw.js',
   'markv/changelog/index.html',

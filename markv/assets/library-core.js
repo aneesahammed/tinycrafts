@@ -7,7 +7,16 @@
 })(typeof globalThis !== "undefined" ? globalThis : window, function () {
   "use strict";
 
-  const SUPPORTED_EXTENSIONS = [".md", ".markdown", ".mdown", ".mkdn", ".txt"];
+  // .html/.htm open as source documents; they preview in a sandboxed frame.
+  const SUPPORTED_EXTENSIONS = [
+    ".md",
+    ".markdown",
+    ".mdown",
+    ".mkdn",
+    ".txt",
+    ".html",
+    ".htm",
+  ];
   const SHARE_FRAGMENT_PREFIX = "#mkv=";
   const SHARE_SHORT_FRAGMENT_PREFIX = "#m:";
   const SHARE_FORMAT_VERSION = "v1";

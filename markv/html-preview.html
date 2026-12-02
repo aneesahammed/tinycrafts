@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<!--
+  markV's HTML preview frame. index.html loads this page in an iframe
+  sandboxed WITHOUT allow-same-origin, sends it a document, and this page
+  writes that document over itself.
+
+  It is fetched over the network, so it does not inherit markV's CSP: the
+  policy below is the whole policy, and document.open() keeps it. Inline
+  scripts and a few script CDNs run; every way to send data out (fetch,
+  beacons, images, frames, forms) is refused. img-src has no 'self', so a
+  relative asset path can never load markV's own files.
+-->
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"
+/>
+<title>markV HTML preview</title>
+<script>
+  (function () {
+    "use strict";
+    function post(message) {
+      parent.postMessage(message, "*");
+    }
+
+    addEventListener("message", function onMessage(event) {
+      const data = event.data;
+      if (event.source !== parent || !data || data.type !== "markv-html-render") {
+        return;
+      }
+      removeEventListener("message", onMessage);
+      const scrollY = Number(data.scrollY) || 0;
+
+      // open() erases every listener, so attach ours after it.
+      document.open();
+      document.addEventListener("securitypolicyviolation", function (e) {
+        post({ type: "markv-html-blocked", uri: String(e.blockedURI || "") });
+      });
+      // Web links open in a new tab through markV; in-page anchors scroll
+      // here; anything else (relative files) stays put.
+      document.addEventListener(
+        "click",
+        function (e) {
+          const link = e.target && e.target.closest && e.target.closest("a[href]");
+          if (!link || e.defaultPrevented) return;
+          const href = link.getAttribute("href") || "";
+          if (href.charAt(0) === "#") return;
+          e.preventDefault();
+          if (/^(https?:|mailto:)/i.test(href)) post({ type: "markv-html-link", href: href });
+        },
+        true,
+      );
+      let scrollTimer = 0;
+      addEventListener(
+        "scroll",
+        function () {
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(function () {
+            post({ type: "markv-html-scroll", y: window.scrollY });
+          }, 120);
+        },
+        { passive: true },
+      );
+      let rendered = false;
+      function done() {
+        if (rendered) return;
+        rendered = true;
+        if (scrollY) window.scrollTo(0, scrollY);
+        post({ type: "markv-html-rendered" });
+      }
+      // After stylesheets and CDN scripts, so a swap never shows a half-styled
+      // page; the timer covers a resource that never finishes.
+      addEventListener("load", done);
+      setTimeout(done, 2500);
+
+      document.write(String(data.html));
+      document.close();
+    });
+
+    post({ type: "markv-html-ready" });
+  })();
+</script>

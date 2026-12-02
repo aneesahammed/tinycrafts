@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v74";
+const CACHE_VERSION = "v75";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
@@ -8,7 +8,7 @@ const SHELL_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
   "./assets/analytics.js",
-  "./assets/library-core.js?v=20",
+  "./assets/library-core.js?v=21",
   "./assets/visual-blocks.js?v=16",
   "./assets/shortcut-registry.js?v=5",
   "./assets/editor-markdown-actions.js?v=5",

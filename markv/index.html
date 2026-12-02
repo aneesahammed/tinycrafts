@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-kf7QmyJgP1eB8mysQJVdL2uNwmIR3/lIXE8qVjmi2DM=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-yNnoaWxqWkB9M52ftFnaRkm2hEfLEmIigMv+7o3ecKU=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="assets/welcome.css?v=5" />
 
     <script src="assets/analytics.js"></script>
-    <script src="assets/library-core.js?v=20"></script>
+    <script src="assets/library-core.js?v=21"></script>
     <script src="assets/visual-blocks.js?v=16"></script>
     <script src="assets/shortcut-registry.js?v=5"></script>
     <script src="assets/editor-markdown-actions.js?v=5"></script>
@@ -2539,6 +2539,46 @@
       }
       .main.edit-mode.split-mode .preview-pane.is-empty-state {
         display: flex;
+      }
+
+      /* ── HTML documents: the page fills the pane and scrolls inside its
+         own sandboxed frame. It keeps its own design, on paper white. ── */
+      .is-html-document .preview-pane,
+      .is-html-document .main.edit-mode.split-mode .preview-pane {
+        padding: 0;
+        overflow: hidden;
+      }
+      .is-html-document .preview-pane .markdown-body {
+        position: relative;
+        max-width: none;
+        height: calc(100dvh - var(--toolbar-h, 53px));
+        margin: 0;
+      }
+      .is-html-document .main.edit-mode.split-mode .preview-pane .markdown-body {
+        max-width: none;
+        height: 100%;
+      }
+      .html-preview-frame {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #fff;
+        color-scheme: light;
+      }
+      .html-preview-frame.is-pending {
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+      }
+      /* Markdown tools have no place on an HTML page: formatting, reading
+         stats (they would count tags), type settings, mind map, export. */
+      .is-html-document #editorToolbar,
+      .is-html-document #readerDock {
+        display: none !important;
+      }
+      .is-html-document #preview {
+        --reading-stats: none !important;
       }
       .main.edit-mode.split-mode .preview-pane .markdown-body {
         width: auto;
@@ -9488,7 +9528,7 @@
           <input
             id="fileInput"
             type="file"
-            accept=".md,.markdown,.mdown,.mkdn,.txt,text/markdown,text/plain"
+            accept=".md,.markdown,.mdown,.mkdn,.txt,.html,.htm,text/markdown,text/plain,text/html"
             hidden
           />
           <input
@@ -18887,7 +18927,7 @@ Return JSON only.`;
           if (typeof libraryCore.isSupportedLibraryFile === "function") {
             return libraryCore.isSupportedLibraryFile(name);
           }
-          return /\.(md|markdown|mdown|mkdn|txt)$/i.test(String(name || ""));
+          return /\.(md|markdown|mdown|mkdn|txt|html?)$/i.test(String(name || ""));
         }
 
         function normalizeLibraryMetaState(raw) {
@@ -19192,6 +19232,14 @@ Return JSON only.`;
         }
 
         function createMarkdownFileTypes() {
+          if (isHtmlDocument()) {
+            return [
+              {
+                description: "HTML files",
+                accept: { "text/html": [".html", ".htm"] },
+              },
+            ];
+          }
           return [
             {
               description: "Markdown files",
@@ -19267,7 +19315,9 @@ Return JSON only.`;
 
         function downloadMarkdown(markdown, fileName) {
           const blob = new Blob([markdown], {
-            type: "text/markdown;charset=utf-8",
+            type: /\.html?$/i.test(fileName)
+              ? "text/html;charset=utf-8"
+              : "text/markdown;charset=utf-8",
           });
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
@@ -25129,6 +25179,7 @@ Return JSON only.`;
           const editModeActive = isEditModeActive();
           const hasContent = Boolean((els.editor.value || "").trim());
           const canOpenMindmap = hasContent;
+          document.body.classList.toggle("is-html-document", isHtmlDocument());
           updateBrandDisplay();
           updateBrandPath();
           els.reloadBtn.disabled = !refreshState.canReload;
@@ -27293,6 +27344,150 @@ Return JSON only.`;
           return html + "</header>";
         }
 
+        // ---------- HTML documents: sandboxed preview ----------
+        // An .html file renders inside html-preview.html, in a frame that is
+        // sandboxed WITHOUT allow-same-origin. Its origin is opaque, so its
+        // scripts can never read markV's storage, API keys or folder handles.
+        // The frame page brings its own CSP: inline scripts and a few script
+        // CDNs run, while fetch, beacons, images and frames from the network
+        // are refused. Every message from the frame is untrusted input; the
+        // page's own scripts can post anything.
+        const HTML_PREVIEW_URL = "html-preview.html";
+        const htmlPreview = { current: null, next: null };
+
+        function isHtmlDocument() {
+          return /\.html?$/i.test(String(state.currentName || ""));
+        }
+
+        function renderHtmlPreview(source) {
+          // Which file this is. Not the render token: typing changes its
+          // source mode from "file" to "editor".
+          const documentKey = [
+            state.libraryActiveFolderId || "",
+            state.libraryActiveFilePath || state.currentName || "",
+          ].join("/");
+          const current =
+            htmlPreview.current && htmlPreview.current.frame.isConnected
+              ? htmlPreview.current
+              : null;
+          if (htmlPreview.next) htmlPreview.next.frame.remove();
+          const entry = {
+            frame: document.createElement("iframe"),
+            source: source,
+            key: documentKey,
+            // Re-rendering the same document (typing in Split) keeps the
+            // reader's place; a different document starts at the top.
+            scrollY: current && current.key === documentKey ? current.scrollY : 0,
+            blocked: new Set(),
+          };
+          const frame = entry.frame;
+          frame.className = "html-preview-frame";
+          frame.title = (state.currentName || "HTML document") + " preview";
+          // ponytail: this attribute is the whole security boundary. Never
+          // add allow-same-origin, allow-popups or allow-top-navigation.
+          frame.setAttribute("sandbox", "allow-scripts");
+          frame.setAttribute("referrerpolicy", "no-referrer");
+          if (navigator.onLine) {
+            frame.src = HTML_PREVIEW_URL;
+            // ponytail: a fixed wait for the preview page; offline-while-
+            // "online" (captive portal, server down) costs this delay.
+            entry.timer = window.setTimeout(function () {
+              showStaticHtml(entry);
+            }, 4000);
+          }
+          if (current) {
+            // Swap in once painted, so a re-render never flashes blank.
+            frame.classList.add("is-pending");
+            els.preview.appendChild(frame);
+            htmlPreview.next = entry;
+          } else {
+            els.preview.replaceChildren(frame);
+            htmlPreview.current = entry;
+            htmlPreview.next = null;
+          }
+          if (!navigator.onLine) showStaticHtml(entry);
+        }
+
+        // Offline the preview page cannot load: Chrome never lets a service
+        // worker serve a sandboxed frame. Any frame markV builds itself
+        // (srcdoc, data:, blob:) inherits markV's own CSP, which refuses
+        // inline scripts. So offline the page shows as written, scripts off.
+        function showStaticHtml(entry) {
+          if (entry.static || !entry.frame.isConnected) return;
+          window.clearTimeout(entry.timer);
+          entry.static = true;
+          entry.frame.setAttribute("sandbox", "");
+          entry.frame.removeAttribute("src");
+          entry.frame.addEventListener(
+            "load",
+            function () {
+              finishHtmlRender(entry);
+            },
+            { once: true },
+          );
+          entry.frame.srcdoc = entry.source;
+        }
+
+        function finishHtmlRender(entry) {
+          if (entry === htmlPreview.next) {
+            if (htmlPreview.current) htmlPreview.current.frame.remove();
+            entry.frame.classList.remove("is-pending");
+            htmlPreview.current = entry;
+            htmlPreview.next = null;
+          }
+          const label = state.currentName ? state.currentName + " • " : "";
+          if (entry.static) {
+            setStatus(label + "offline • shown without its scripts");
+          } else if (entry.blocked.size) {
+            const count = entry.blocked.size;
+            setStatus(
+              label +
+                count +
+                (count === 1 ? " linked file" : " linked files") +
+                " can't load in the preview",
+            );
+          }
+        }
+
+        window.addEventListener("message", function (event) {
+          const entry = [htmlPreview.current, htmlPreview.next].find(function (item) {
+            return item && event.source && item.frame.contentWindow === event.source;
+          });
+          if (!entry || entry.static) return;
+          const data = event.data && typeof event.data === "object" ? event.data : {};
+          if (data.type === "markv-html-ready") {
+            window.clearTimeout(entry.timer);
+            entry.frame.contentWindow.postMessage(
+              { type: "markv-html-render", html: entry.source, scrollY: entry.scrollY },
+              "*",
+            );
+          } else if (data.type === "markv-html-rendered") {
+            finishHtmlRender(entry);
+          } else if (data.type === "markv-html-scroll") {
+            const y = Number(data.y);
+            if (Number.isFinite(y) && y >= 0) entry.scrollY = y;
+          } else if (data.type === "markv-html-blocked") {
+            const uri = String(data.uri || "").slice(0, 2048);
+            // "inline" and "eval" are not files.
+            if (/^(https?|blob|data):/i.test(uri) && entry.blocked.size < 1000) {
+              entry.blocked.add(uri);
+            }
+          } else if (data.type === "markv-html-link") {
+            // The frame cannot open windows; markV opens web links for it.
+            // A spoofed message without a real click has no user activation,
+            // so the popup blocker refuses it.
+            let url = null;
+            try {
+              url = new URL(String(data.href || ""));
+            } catch (_error) {
+              return;
+            }
+            if (/^(https?|mailto):$/.test(url.protocol)) {
+              window.open(url.href, "_blank", "noopener,noreferrer");
+            }
+          }
+        });
+
         function render(source) {
           const markdown = els.editor.value;
           // A newer render replaces a patch that has not been painted yet.
@@ -27322,6 +27517,8 @@ Return JSON only.`;
             (documentKey || "__draft__") + "::" + state.sourceMode;
           const startedAt = performance.now();
           const editModeActive = isEditModeActive();
+          // HTML skips the markdown pipeline and renders in a sandboxed frame.
+          const htmlDocument = isHtmlDocument();
 
           const unchanged =
             state.contentVersion === state.lastRenderedContentVersion &&
@@ -27334,7 +27531,8 @@ Return JSON only.`;
             );
           };
           // Entering Split needs the keys of what Read already shows.
-          const needsBaseline = splitActive && !state.previewBlocks;
+          const needsBaseline =
+            splitActive && !htmlDocument && !state.previewBlocks;
           if (unchanged && !needsBaseline) {
             reportReady();
             return;
@@ -27346,7 +27544,9 @@ Return JSON only.`;
               ? libraryCore.parseFrontmatter(markdown)
               : null;
           state.frontmatterTitle = getFrontmatterTitle(frontmatter);
-          if (markdown.trim()) {
+          if (htmlDocument) {
+            // Painted by renderHtmlPreview below.
+          } else if (markdown.trim()) {
             try {
               // Blank the frontmatter with same-length whitespace instead of
               // cutting it, so every later token keeps its source offset
@@ -27396,7 +27596,8 @@ Return JSON only.`;
 
           const contentVersion = state.contentVersion;
           const documentEpoch = state.documentEpoch;
-          const next = splitActive ? createPreviewBlocks(html) : null;
+          const next =
+            splitActive && !htmlDocument ? createPreviewBlocks(html) : null;
           if (unchanged) {
             rememberPreviewBlocks(next.keys, markdown);
             reportReady();
@@ -27407,7 +27608,10 @@ Return JSON only.`;
             const commitStart = performance.now();
             const generation = state.previewRenderGeneration + 1;
             const baseline =
-              splitActive && source === "editor" ? getPreviewBaseline(markdown) : null;
+              splitActive && source === "editor" && !htmlDocument
+                ? getPreviewBaseline(markdown)
+                : null;
+            const emptyState = !htmlDocument && !markdown.trim();
             let keptMedia = null;
             let fresh = els.preview.childNodes;
             const paint = function () {
@@ -27417,7 +27621,9 @@ Return JSON only.`;
               }
               state.highlightTextModel = null;
               state.resolvedHighlights = [];
-              if (baseline) {
+              if (htmlDocument) {
+                renderHtmlPreview(markdown);
+              } else if (baseline) {
                 // A selection can outlive the patch; its offsets cannot.
                 clearSelectionController();
                 const patch = patchPreview(baseline, next, hasLatex(markdown));
@@ -27435,16 +27641,10 @@ Return JSON only.`;
               }
               document.documentElement.classList.toggle(
                 "empty-preview-state",
-                !markdown.trim(),
+                emptyState,
               );
-              document.body.classList.toggle(
-                "empty-preview-state",
-                !markdown.trim(),
-              );
-              els.previewPane.classList.toggle(
-                "is-empty-state",
-                !markdown.trim(),
-              );
+              document.body.classList.toggle("empty-preview-state", emptyState);
+              els.previewPane.classList.toggle("is-empty-state", emptyState);
               els.preview.dataset.documentLabel =
                 state.currentName || "current document";
               // Hydrate first: restorePreviewImages reuses loaded <img>s by src.
@@ -27461,23 +27661,28 @@ Return JSON only.`;
             if (baseline) paint();
             else preservePreviewScroll(paint);
             state.previewRenderGeneration = generation;
-            if (!splitActive) {
-              refreshReaderRail(markdown, generation).catch(function (error) {
-                console.warn("[reader-rail] refresh failed", error);
-                hideReaderRail();
-              });
-            }
-            if (hasMermaidBlocks(markdown)) {
-              renderMermaidBlocks(generation, keptMedia && keptMedia.diagrams);
-            }
-            applyHighlightJs(generation);
-            if (hasLatex(markdown)) {
-              renderKatexPlaceholders(generation);
-              renderKatexInPreview(generation);
+            if (htmlDocument) {
+              hideReaderRail();
+            } else {
+              if (!splitActive) {
+                refreshReaderRail(markdown, generation).catch(function (error) {
+                  console.warn("[reader-rail] refresh failed", error);
+                  hideReaderRail();
+                });
+              }
+              if (hasMermaidBlocks(markdown)) {
+                renderMermaidBlocks(generation, keptMedia && keptMedia.diagrams);
+              }
+              applyHighlightJs(generation);
+              if (hasLatex(markdown)) {
+                renderKatexPlaceholders(generation);
+                renderKatexInPreview(generation);
+              }
             }
 
             rememberPreviewBlocks(next && next.keys, markdown);
-            if (splitActive) {
+            // HTML panes scroll on their own: its layout has no source map.
+            if (splitActive && !htmlDocument) {
               if (source !== "editor") placeSplitPane("preview", 0);
               splitScrollMap = null;
               expectSplitLayout();
@@ -27741,10 +27946,11 @@ Return JSON only.`;
                 multiple: false,
                 types: [
                   {
-                    description: "Markdown files",
+                    description: "Markdown and HTML files",
                     accept: {
                       "text/markdown": [".md", ".markdown", ".mdown", ".mkdn"],
                       "text/plain": [".txt"],
+                      "text/html": [".html", ".htm"],
                     },
                   },
                 ],
@@ -29305,7 +29511,7 @@ Return JSON only.`;
               : [],
           );
           const file = files.find(function (item) {
-            return /\.(md|markdown|mdown|mkdn|txt)$/i.test(item.name);
+            return libraryIsSupportedFile(item.name);
           });
 
           if (file) {
@@ -30349,7 +30555,7 @@ Return JSON only.`;
         }
 
         function syncSplitScroll() {
-          if (!isSplitModeActive()) return;
+          if (!isSplitModeActive() || isHtmlDocument()) return;
           const follower = splitLeader === "editor" ? "preview" : "editor";
           const nodes = { editor: els.editor, preview: els.previewPane };
           const leader = nodes[splitLeader];
