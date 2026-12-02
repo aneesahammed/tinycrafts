@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "markv/changelog/index.html"
+        ],
+        "createdAt": "2026-12-02T20:35:47.202Z",
+        "reason": "Claude: .release rows are a borderless divider list (top-only dotted rule, 52px vertical padding; first row has no border), so no boundary crowds the text; pre-existing styling"
+      }
+    ]
+  }
+}

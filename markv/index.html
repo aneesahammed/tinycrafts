@@ -34,7 +34,7 @@
     />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
     <link rel="stylesheet" href="assets/command-palette.css?v=3" />
-    <link rel="stylesheet" href="assets/welcome.css?v=5" />
+    <link rel="stylesheet" href="assets/welcome.css?v=6" />
 
     <script src="assets/analytics.js"></script>
     <script src="assets/library-core.js?v=21"></script>
@@ -6627,6 +6627,59 @@
           left: var(--lib-inset);
         }
       }
+      /* What's new: while an entry is unseen, a gift waits at the rail's
+         foot (Pond's place for it). Where the rail is missing or covered,
+         the dot sits on the ⋯ button instead, and always on the item. */
+      .lib-rail .lib-rail-gift {
+        display: none;
+        position: relative;
+        margin-top: auto;
+        margin-bottom: 14px;
+      }
+      :root[data-whats-new="unseen"] .lib-rail .lib-rail-gift {
+        display: inline-flex;
+      }
+      :root[data-whats-new="unseen"] :is(.lib-rail-gift, #toolbarMenuBtn, #mvMoreBtn) {
+        position: relative;
+      }
+      :root[data-whats-new="unseen"]
+        :is(.lib-rail-gift, #toolbarMenuBtn, #mvMoreBtn)::after,
+      :root[data-whats-new="unseen"]
+        :is(#changelogLink, [data-proxy="changelogLink"] .tb-menu__label)::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f2553a;
+        opacity: 1;
+        /* Toolbar buttons draw their pressed underline on ::after. */
+        transform: none;
+        transition: none;
+        pointer-events: none;
+      }
+      :root[data-whats-new="unseen"]
+        :is(.lib-rail-gift, #toolbarMenuBtn, #mvMoreBtn)::after {
+        position: absolute;
+        display: block;
+        top: 4px;
+        right: 4px;
+        left: auto;
+        bottom: auto;
+        /* A ring of the surface behind keeps the dot off the glyph. */
+        box-shadow: 0 0 0 2px var(--sheet-chrome, var(--bg-canvas, #fff));
+      }
+      :root[data-whats-new="unseen"]
+        :is(#changelogLink, [data-proxy="changelogLink"] .tb-menu__label)::after {
+        position: static;
+        display: inline-block;
+        margin-left: 8px;
+        vertical-align: 0.1em;
+      }
+      @media (min-width: 901px) {
+        :root[data-whats-new] body:not(.library-open) #toolbarMenuBtn::after {
+          display: none;
+        }
+      }
       /* Docked files turn the page into an inset sheet: the toolbar takes
          the sidebar's tone so the two read as one chrome, and the sheet
          gets a rounded top-left corner with a hairline edge. The page
@@ -10191,6 +10244,11 @@
         <button id="libraryRailOpenFolder" type="button" class="lib-rail-btn" title="Open folder" aria-label="Open folder">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#libIconFolder" /></svg>
         </button>
+        <!-- Shown only while What's new has an entry the reader has not
+             opened (assets/whats-new.js); opening it puts the gift away. -->
+        <a id="whatsNewRailLink" class="lib-rail-btn lib-rail-gift" href="changelog/" target="markv-whats-new" title="What's new" aria-label="What's new, updated">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="3.5" rx="1" /><path d="M3.75 9.5v5.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V9.5M9 6v9.75M9 6C8.2 3.4 5 2.6 5 4.3 5 5.6 7.6 6 9 6Zm0 0c.8-2.6 4-3.4 4-1.7C13 5.6 10.4 6 9 6Z" /></svg>
+        </a>
       </nav>
       <aside
         id="libraryDrawer"
@@ -35671,5 +35729,7 @@ Return JSON only.`;
     <script src="assets/toolbar-mobile.js?v=3"></script>
     <!-- ⋯ actions menu + scroll-aware top bar and reader dock. -->
     <script src="assets/toolbar-chrome.js?v=1"></script>
+    <!-- The What's new gift and its dot. -->
+    <script src="assets/whats-new.js?v=1"></script>
   </body>
 </html>

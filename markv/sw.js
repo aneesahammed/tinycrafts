@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v76";
+const CACHE_VERSION = "v77";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
@@ -25,12 +25,13 @@ const SHELL_ASSETS = [
   "./assets/visual-block-menu.js?v=16",
   "./assets/pwa.js?v=2",
   "./assets/welcome.js?v=7",
-  "./assets/welcome.css?v=5",
+  "./assets/welcome.css?v=6",
   "./assets/welcome.md?v=3",
   "./assets/sample-developer.md",
   "./assets/toolbar-sync.js?v=3",
   "./assets/toolbar-mobile.js?v=3",
   "./assets/toolbar-chrome.js?v=1",
+  "./assets/whats-new.js?v=1",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",

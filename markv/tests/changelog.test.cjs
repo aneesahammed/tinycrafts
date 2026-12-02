@@ -51,3 +51,14 @@ test("What's new returns to the MarkV that opened it", () => {
   assert.match(page, /<a class="open-btn" id="openApp" href="\.\.\/">Open MarkV<\/a>/, "works without script");
   assert.match(page, /window\.opener[\s\S]*?"Back to MarkV"[\s\S]*?window\.close\(\)/);
 });
+
+test("the What's new gift shows until the newest entry is opened", () => {
+  const whatsNew = require("../assets/whats-new.js");
+  const latest = whatsNew.latestReleaseId(page);
+  assert.equal(latest, releases[0].id, "reads the newest entry from the changelog itself");
+  assert.equal(whatsNew.hasUnseen(latest, null), true, "first visit");
+  assert.equal(whatsNew.hasUnseen(latest, latest), false, "already opened");
+  assert.equal(whatsNew.hasUnseen(latest, releases[1].id), true, "a newer entry since");
+  assert.equal(whatsNew.hasUnseen("", null), false, "changelog unreachable: no dot");
+  assert.match(app, /id="whatsNewRailLink"[^>]*href="changelog\/" target="markv-whats-new"/);
+});
