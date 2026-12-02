@@ -473,6 +473,9 @@
     // Rust, JVM, Go, Dart and others
     "target", ".gradle", ".cxx", "vendor", ".gocache", ".dart_tool", ".pub-cache",
     ".terraform", "elm-stuff", ".stack-work", "zig-cache", "zig-out",
+    // Generated HTML: coverage, Storybook, Jekyll, Docusaurus, Playwright
+    "htmlcov", "storybook-static", "_site", ".docusaurus", "playwright-report",
+    "test-results",
     // Caches and trash
     ".cache", ".Trash",
   ]);
@@ -822,7 +825,7 @@
   }
 
   function stripLibraryExtension(name) {
-    return String(name || "").replace(/\.(md|markdown|mdown|mkdn|txt)$/i, "");
+    return String(name || "").replace(/\.(md|markdown|mdown|mkdn|txt|html?)$/i, "");
   }
 
   function titleFromLibraryPath(path) {

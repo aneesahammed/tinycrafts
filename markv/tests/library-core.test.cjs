@@ -1195,7 +1195,7 @@ test("parseFrontmatter reports unsupported YAML instead of guessing", () => {
 
 test("tool folders are skipped, people's hidden folders are kept", () => {
   const core = require("../assets/library-core.js");
-  for (const name of ["node_modules", ".venv", "venv", "site-packages", "__pycache__", "Pods", "DerivedData", "target", ".git"]) {
+  for (const name of ["node_modules", ".venv", "venv", "site-packages", "__pycache__", "Pods", "DerivedData", "target", ".git", "htmlcov", "storybook-static", "_site", ".docusaurus", "playwright-report", "test-results"]) {
     assert.equal(core.isIgnoredLibraryFolder(name), true, name);
   }
   for (const name of [".planning", ".claude", ".github", "skills", "docs", "Target notes"]) {
