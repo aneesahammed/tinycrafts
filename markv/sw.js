@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v75";
+const CACHE_VERSION = "v76";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
@@ -10,11 +10,11 @@ const SHELL_ASSETS = [
   "./assets/analytics.js",
   "./assets/library-core.js?v=21",
   "./assets/visual-blocks.js?v=16",
-  "./assets/shortcut-registry.js?v=5",
+  "./assets/shortcut-registry.js?v=6",
   "./assets/editor-markdown-actions.js?v=5",
   "./assets/editor-find.js?v=2",
   "./assets/command-palette-core.js?v=2",
-  "./assets/command-palette-host.js?v=10",
+  "./assets/command-palette-host.js?v=11",
   "./assets/command-palette.js?v=6",
   "./assets/command-palette.css?v=3",
   "./assets/reader-palettes.js?v=6",
