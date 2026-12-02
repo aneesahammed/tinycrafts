@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-IQ6mWqxKrUobpTifMjZZJ0YgvQDrwNdPFVi4xhUxhKk=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-iciLl9es6edugauRUrhs4B8VeXR62zQ2O+NlVPMEFpo=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -3271,7 +3271,7 @@
       }
       .heading-anchor:hover {
         opacity: 1 !important;
-        color: var(--accent-fg);
+        color: var(--reader-accent, var(--accent-fg));
       }
       .heading-anchor:focus-visible {
         outline: 2px solid var(--accent-fg);
@@ -3370,7 +3370,7 @@
         height: 12px;
       }
       .code-copy-btn.is-copied {
-        color: var(--accent-fg);
+        color: var(--reader-accent, var(--accent-fg));
       }
 
       /* ── Reading breadcrumb ──────────────────────────────────
@@ -3547,7 +3547,7 @@
           color 180ms ease;
       }
       .markdown-body a:hover {
-        color: var(--accent-hover);
+        color: var(--reader-accent-hover, var(--accent-hover));
         text-decoration-color: currentColor;
       }
 
@@ -3823,7 +3823,7 @@
       }
       /* ── Footnotes ────────────────────────────────────────────── */
       .markdown-body .footnote-ref a {
-        color: var(--accent-fg);
+        color: var(--reader-link, var(--accent-fg));
         text-decoration: none;
         font-weight: 600;
         font-size: 0.78em;
@@ -3847,13 +3847,13 @@
         margin-bottom: 0.5em;
       }
       .markdown-body .footnotes li:target {
-        background: color-mix(in srgb, var(--accent-fg) 8%, transparent);
+        background: color-mix(in srgb, var(--reader-link, var(--accent-fg)) 8%, transparent);
         border-radius: 4px;
         padding: 2px 6px;
         margin-left: -6px;
       }
       .markdown-body .footnote-backref {
-        color: var(--accent-fg);
+        color: var(--reader-link, var(--accent-fg));
         text-decoration: none;
         margin-left: 4px;
         font-size: 0.85em;
@@ -3884,12 +3884,30 @@
           .hljs-string,
           .hljs-regexp,
           .hljs-symbol,
-          .hljs-bullet,
-          .hljs-addition
+          .hljs-bullet
         ) {
         color: var(
           --reader-syntax-string,
           var(--reader-code-fg, var(--fg-default))
+        );
+      }
+      /* Diff rows: the palette's own green and red as a tint, text stays
+         code ink, so every palette reads the same. */
+      .preview-pane .markdown-body :is(.hljs-addition, .hljs-deletion) {
+        color: var(--reader-code-fg, var(--fg-default));
+      }
+      .preview-pane .markdown-body .hljs-addition {
+        background: color-mix(
+          in srgb,
+          var(--reader-alert-tip, var(--alert-tip)) 18%,
+          transparent
+        );
+      }
+      .preview-pane .markdown-body .hljs-deletion {
+        background: color-mix(
+          in srgb,
+          var(--reader-alert-caution, var(--alert-caution)) 18%,
+          transparent
         );
       }
       .preview-pane
@@ -5222,9 +5240,9 @@
         box-shadow: var(--shadow-sm);
       }
       .markdown-body .task-list-item-checkbox.is-checked {
-        border-color: var(--accent-fg);
-        background: color-mix(in srgb, var(--accent-fg) 12%, var(--bg-raised));
-        color: var(--accent-fg);
+        border-color: var(--reader-accent, var(--accent-fg));
+        background: color-mix(in srgb, var(--reader-accent, var(--accent-fg)) 12%, var(--reader-bg-raised, var(--bg-raised)));
+        color: var(--reader-accent, var(--accent-fg));
       }
       .markdown-body .task-list-item-checkbox svg {
         width: 0.72em;
@@ -5500,10 +5518,27 @@
             .hljs-string,
             .hljs-regexp,
             .hljs-symbol,
-            .hljs-bullet,
-            .hljs-addition
+            .hljs-bullet
           ) {
           color: var(--reader-syntax-string) !important;
+        }
+        .export-print-document.markdown-body
+          :is(.hljs-addition, .hljs-deletion) {
+          color: var(--reader-code-fg) !important;
+        }
+        .export-print-document.markdown-body .hljs-addition {
+          background: color-mix(
+            in srgb,
+            var(--reader-alert-tip) 18%,
+            transparent
+          ) !important;
+        }
+        .export-print-document.markdown-body .hljs-deletion {
+          background: color-mix(
+            in srgb,
+            var(--reader-alert-caution) 18%,
+            transparent
+          ) !important;
         }
         .export-print-document.markdown-body
           :is(
@@ -26872,8 +26907,9 @@ Return JSON only.`;
           var darkActive = getEffectiveReaderScheme() === "dark";
           var light = ensureCssLink(HLJS_LIGHT_THEME_URL, { theme: "light" });
           var dark = ensureCssLink(HLJS_DARK_THEME_URL, { theme: "dark" });
-          light.disabled = darkActive;
-          dark.disabled = !darkActive;
+          // Chrome forgets `disabled` set before a sheet loads; media holds.
+          light.media = darkActive ? "not all" : "all";
+          dark.media = darkActive ? "all" : "not all";
         }
 
         function getHighlightApi() {
