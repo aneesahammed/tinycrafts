@@ -58,7 +58,7 @@ test("long folders hide the tail, but never one or two files nor the open one", 
 test("the docked sidebar never blurs, dims or modal-traps the document", () => {
   const css = between("/* ---------- Files sidebar", "/* ---------- Global Settings");
   assert.doesNotMatch(css, /backdrop-filter/);
-  assert.match(css, /@media \(min-width: 901px\) \{\s*\.lib-overlay,\s*\.lib-close \{\s*display: none/);
+  assert.match(css, /\.lib-overlay \{\s*display: none !important;/);
   const aside = between('id="libraryDrawer"', "</aside>");
   assert.doesNotMatch(aside, /aria-modal/);
   assert.match(functionSource("wireLibraryUi"), /if \(isLibraryDocked\(\)\) return;/);

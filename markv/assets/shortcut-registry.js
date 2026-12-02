@@ -30,6 +30,14 @@
       mod: true,
       shift: true,
     },
+    // Mod+B is Bold in the editor, so Files takes the other common
+    // sidebar key. `code` keeps it on layouts where \ is not a plain key.
+    "global.files": {
+      label: "Show or hide files",
+      key: "\\",
+      code: "Backslash",
+      mod: true,
+    },
     "editor.bold": {
       label: "Bold",
       key: "b",

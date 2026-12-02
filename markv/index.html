@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-W9AFfFvwMC5ldD1TUKQ3xhrcJyVSDUtzPJn8sZVFxC4=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-lM3ki5Ph4oy0o8iPSw8zGOcVGEvSv36td5Mrh6tbDGE=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -39,11 +39,11 @@
     <script src="assets/analytics.js"></script>
     <script src="assets/library-core.js?v=20"></script>
     <script src="assets/visual-blocks.js?v=16"></script>
-    <script src="assets/shortcut-registry.js?v=5"></script>
+    <script src="assets/shortcut-registry.js?v=6"></script>
     <script src="assets/editor-markdown-actions.js?v=5"></script>
     <script src="assets/editor-find.js?v=2"></script>
     <script src="assets/command-palette-core.js?v=2"></script>
-    <script src="assets/command-palette-host.js?v=10"></script>
+    <script src="assets/command-palette-host.js?v=11"></script>
     <script src="assets/command-palette.js?v=6"></script>
     <script src="assets/reader-palettes.js?v=6"></script>
     <script src="assets/export-core.js?v=4"></script>
@@ -537,7 +537,8 @@
         transition:
           background-color var(--motion-small) var(--ease-calm),
           border-color var(--motion-small) var(--ease-calm),
-          color var(--motion-small) var(--ease-calm);
+          color var(--motion-small) var(--ease-calm),
+          padding-left var(--motion-medium) var(--ease-decelerate);
       }
       body:is(.preview-mode, .edit-mode-active, .mindmap-open),
       body:is(.preview-mode, .edit-mode-active, .mindmap-open) .app,
@@ -3236,15 +3237,14 @@
         outline: 2px solid var(--accent-fg);
         outline-offset: 2px;
       }
-      /* Small viewports: park the anchor inline at the end of the
-         heading rather than floating in a missing left margin. */
-      @media (max-width: 900px) {
-        .heading-anchor {
-          position: static;
-          display: inline-block;
-          margin-left: 0.35em;
-          transform: none;
-        }
+      /* No room in the left margin (measured in JS: a small window, a
+         docked Files sidebar, a wide measure): park the anchor inline at
+         the end of the heading rather than under the sidebar. */
+      .preview-pane.anchors-inline .heading-anchor {
+        position: static;
+        display: inline-block;
+        margin-left: 0.35em;
+        transform: none;
       }
       /* Touch has no hover, so the anchor would only ever be invisible
          space at the end of the heading. */
@@ -5678,7 +5678,8 @@
       .toolbar {
         transition:
           margin-right 300ms cubic-bezier(0.4, 0, 0.2, 1),
-          margin-left var(--motion-medium) var(--ease-decelerate);
+          margin-left var(--motion-medium) var(--ease-decelerate),
+          padding-left var(--motion-medium) var(--ease-decelerate);
       }
       body.chat-open #main,
       body.chat-open .toolbar {
@@ -6402,16 +6403,171 @@
       #readingProgressGutter {
         --lib-inset: 0px;
       }
+      /* The MarkV mark is one element pinned at the window's top-left at
+         every width, so it never moves: it heads the toolbar row when
+         Files is closed (hover or keyboard focus turns it into the
+         open-sidebar icon) and the Files header when open, where it is
+         only the mark. The toolbar and the header leave its slot free. */
+      :root {
+        --brand-size: 32px;
+        --brand-left: 10px;
+        /* Centred on the toolbar's first row: 8px padding + control. */
+        --brand-slot-top: calc(
+          8px + (var(--tb-control-h, 36px) - var(--brand-size)) / 2
+        );
+      }
+      @media (pointer: coarse) {
+        :root {
+          --brand-size: 44px;
+        }
+      }
+      .lib-rail {
+        display: none;
+      }
+      .toolbar #libraryToggleBtn,
+      .toolbar .brand-mark {
+        display: none;
+      }
+      body .toolbar {
+        padding-left: calc(var(--brand-left) + var(--brand-size) + 8px);
+      }
+      /* The header row is as tall as the mark's slot (its toggle matches
+         the mark), so "Files" sits on the mark's midline at every size. */
+      .lib-drawer .lib-header {
+        padding-top: var(--brand-slot-top);
+        padding-right: 10px;
+        padding-left: calc(var(--brand-left) + var(--brand-size) + 8px);
+      }
+      .lib-drawer .lib-header .lib-close {
+        width: var(--brand-size);
+        height: var(--brand-size);
+      }
+      /* Over the page and the toolbar; under the "more" sheet's backdrop
+         (9990). Raised over the slide-over (9997) only while it is open. */
+      .lib-brand-toggle {
+        position: fixed;
+        top: var(--brand-slot-top);
+        left: var(--brand-left);
+        z-index: 13;
+        display: grid;
+        place-items: center;
+        width: var(--brand-size);
+        height: var(--brand-size);
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--fg-default);
+        cursor: pointer;
+        transition:
+          background-color var(--motion-fast) var(--ease-calm),
+          translate 280ms var(--ease-out);
+      }
+      body.library-open .lib-brand-toggle {
+        z-index: 9998;
+        cursor: default;
+      }
+      /* Where the toolbar tucks away on scroll, the mark goes with it. */
+      body.chrome-tucked .lib-brand-toggle {
+        translate: 0 calc(-1 * (var(--brand-slot-top) + var(--brand-size) + 4px));
+      }
+      .lib-brand-toggle > svg {
+        grid-area: 1 / 1;
+        transition: opacity var(--motion-fast) var(--ease-calm);
+      }
+      .lib-brand-logo {
+        width: 18px;
+        height: 18px;
+      }
+      .lib-brand-panel {
+        width: 16px;
+        height: 16px;
+        opacity: 0;
+      }
+      body:not(.library-open) .lib-brand-toggle:is(:hover, :focus-visible) {
+        background: color-mix(in srgb, var(--fg-default) 6%, transparent);
+      }
+      body:not(.library-open)
+        .lib-brand-toggle:is(:hover, :focus-visible)
+        .lib-brand-logo {
+        opacity: 0;
+      }
+      body:not(.library-open)
+        .lib-brand-toggle:is(:hover, :focus-visible)
+        .lib-brand-panel {
+        opacity: 1;
+      }
+      .lib-brand-toggle:focus-visible {
+        outline: 2px solid var(--accent-fg);
+        outline-offset: -2px;
+      }
       @media (min-width: 901px) {
-        .lib-overlay,
-        .lib-close {
+        :root {
+          /* The rail centres the mark: 52px with a 32px mark. */
+          --rail-w: calc(var(--brand-left) * 2 + var(--brand-size));
+        }
+        .lib-overlay {
           display: none !important;
         }
+        body.library-open .lib-brand-toggle {
+          z-index: 13;
+        }
+        html body.chrome-tucked .lib-brand-toggle {
+          translate: none;
+        }
+        /* Docked, Files is a full-height column: the rail when closed,
+           the sidebar sliding over it when open. Both sit over the
+           toolbar (10), whose start there is only padding, and under
+           every dialog. Their first row shares the toolbar's midline. */
+        .lib-rail {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          z-index: 11;
+          width: var(--rail-w);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          /* Below the pinned mark, after a breath. */
+          padding-top: calc(var(--brand-slot-top) + var(--brand-size) + 12px);
+        }
+        /* `.lib-header` scopes beat the base rules further down. */
+        .lib-rail-btn,
+        .lib-header .lib-close {
+          width: 32px;
+          height: 32px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          border: 0;
+          border-radius: 8px;
+          background: transparent;
+          color: var(--fg-muted);
+          cursor: pointer;
+          transition:
+            background-color var(--motion-fast) var(--ease-calm),
+            color var(--motion-fast) var(--ease-calm);
+        }
+        .lib-rail-btn:hover,
+        .lib-header .lib-close:hover {
+          background: color-mix(in srgb, var(--fg-default) 6%, transparent);
+          color: var(--fg-default);
+        }
+        .lib-rail-btn:focus-visible,
+        .lib-close:focus-visible {
+          outline: 2px solid var(--accent-fg);
+          outline-offset: -2px;
+        }
         .lib-drawer {
-          top: var(--toolbar-h, 52px);
-          height: calc(100dvh - var(--toolbar-h, 52px));
-          /* Under the toolbar (10) and every dialog. */
-          z-index: 9;
+          top: 0;
+          height: 100dvh;
+          z-index: 12;
+        }
+        :is(#main, .reader-dock, #readingBreadcrumb, #readingProgressGutter) {
+          --lib-inset: var(--rail-w);
         }
         body.library-open
           :is(#main, .reader-dock, #readingBreadcrumb, #readingProgressGutter) {
@@ -6436,7 +6592,7 @@
          gets a rounded top-left corner with a hairline edge. The page
          scrolls on the body, so a border-radius on #main would scroll
          away; a fixed, click-through frame draws the corner instead. It
-         sits over the page (8) but under the drawer (9) and toolbar (10),
+         sits over the page (8) but under the toolbar (10) and drawer (11),
          which hide its outer spread everywhere except the corner wedge. */
       @media screen and (min-width: 901px) {
         /* The docked chrome is derived from the page tone in both themes,
@@ -6459,8 +6615,10 @@
             #000
           );
         }
-        body.library-open .lib-drawer {
+        .lib-drawer,
+        .lib-rail {
           background: var(--sheet-chrome);
+          border-right-color: transparent;
         }
         #main::before {
           content: "";
@@ -6476,22 +6634,24 @@
             inset 1px 1px 0
               color-mix(in srgb, var(--reader-fg-default, #222221) 10%, transparent),
             0 0 0 12px var(--sheet-chrome);
-          opacity: 0;
-          transition:
-            opacity var(--motion-medium) var(--ease-decelerate),
-            left var(--motion-medium) var(--ease-decelerate);
+          transition: left var(--motion-medium) var(--ease-decelerate);
         }
-        body.library-open #main::before {
-          opacity: 1;
-        }
-        body.library-open .toolbar {
+        /* The toolbar is the sheet's chrome and starts at its edge, so
+           the search centres on the page. It never tucks away here: the
+           sheet's corner hangs from it. */
+        body:not(.focus-writing) .toolbar {
           background: var(--sheet-chrome);
           border-bottom-color: transparent;
+          padding-left: calc(var(--rail-w) + 12px);
         }
-        body.library-open .lib-drawer {
-          border-right-color: transparent;
+        body.library-open .toolbar {
+          padding-left: calc(var(--lib-w) + 12px);
         }
-        body.library-resizing #main::before {
+        html body.chrome-tucked .toolbar {
+          translate: none;
+        }
+        body.library-resizing #main::before,
+        body.library-resizing .toolbar {
           transition: none;
         }
       }
@@ -7929,11 +8089,13 @@
         .scroll-top-btn,
         .chat-panel,
         .lib-drawer,
+        .lib-rail,
+        .lib-brand-toggle,
         .lib-overlay,
         .reader-dock {
           display: none !important;
         }
-        body.library-open #main {
+        #main {
           margin-left: 0 !important;
         }
         .doc-highlight {
@@ -8217,6 +8379,8 @@
       .tb-ghost.btn {
         width: var(--tb-control-h);
         height: var(--tb-control-h);
+        /* A tight column squeezes the title, never the icons. */
+        flex-shrink: 0;
         color: var(--fg-muted);
         border-color: transparent;
         background: transparent;
@@ -8381,14 +8545,21 @@
       }
       body.focus-writing .toolbar,
       body.focus-writing #libraryDrawer,
+      body.focus-writing .lib-rail,
+      body.focus-writing .lib-brand-toggle,
       body.focus-writing .lib-overlay,
       body.focus-writing #chatFab,
       body.focus-writing .split-handle {
         display: none !important;
       }
       body.focus-writing #main {
-        --lib-inset: 0px;
         margin-left: 0;
+      }
+      body.focus-writing #main::before {
+        display: none;
+      }
+      body.focus-writing :is(#main, .reader-dock, #readingBreadcrumb) {
+        --lib-inset: 0px;
       }
       body.focus-writing #editor {
         padding: 18vh max(24px, calc((100% - 70ch) / 2)) 45vh;
@@ -8900,7 +9071,8 @@
           background-color var(--motion-small) var(--ease-calm),
           border-color var(--motion-small) var(--ease-calm),
           color var(--motion-small) var(--ease-calm),
-          translate 280ms var(--ease-out);
+          translate 280ms var(--ease-out),
+          padding-left var(--motion-medium) var(--ease-decelerate);
       }
       body.chrome-tucked .toolbar {
         translate: 0 -100%;
@@ -9009,6 +9181,8 @@
             type="button"
             class="btn btn-icon tb-ghost"
             title="Show files"
+            data-title-base="Show files"
+            data-shortcut-id="global.files"
             aria-label="Files sidebar"
             aria-controls="libraryDrawer"
             aria-expanded="false"
@@ -9962,6 +10136,22 @@
 
       <!-- Files sidebar: docked from 901px, a slide-over below. -->
       <div id="libraryOverlay" class="lib-overlay" aria-hidden="true"></div>
+      <!-- Docked, the MarkV mark is pinned to the window's top-left and
+           never moves: it heads the rail when Files is closed (hover shows
+           the open-sidebar icon) and the Files header when open, over the
+           sliding sidebar. The rail below holds the sidebar's actions. -->
+      <button id="libraryRailToggle" type="button" class="lib-brand-toggle" aria-label="Show files" aria-controls="libraryDrawer" aria-expanded="false">
+        <svg class="lib-brand-logo" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true" focusable="false"><path d="M46 0L46 46L0 46Q6 6 46 0Z" /><path d="M54 0L54 46L100 46Q94 6 54 0Z" /><path d="M46 100L46 54L0 54Q6 94 46 100Z" /><path d="M54 100L54 54L100 54Q94 94 54 100Z" /></svg>
+        <svg class="lib-brand-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="2.75" /><path d="M7 8v8" /></svg>
+      </button>
+      <nav id="libraryRail" class="lib-rail" aria-label="Files">
+        <button id="libraryRailOpenFile" type="button" class="lib-rail-btn" title="Open file" aria-label="Open file">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#libIconFile" /></svg>
+        </button>
+        <button id="libraryRailOpenFolder" type="button" class="lib-rail-btn" title="Open folder" aria-label="Open folder">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#libIconFolder" /></svg>
+        </button>
+      </nav>
       <aside
         id="libraryDrawer"
         class="lib-drawer"
@@ -9988,22 +10178,10 @@
             id="libraryCloseBtn"
             type="button"
             class="lib-close"
-            aria-label="Close files"
+            aria-label="Hide files"
+            aria-controls="libraryDrawer"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="2.75" /><path d="M7 4v16" /></svg>
           </button>
         </header>
         <div class="lib-actions">
@@ -17523,6 +17701,8 @@ Return JSON only.`;
           libraryDrawer: document.getElementById("libraryDrawer"),
           libraryAddBtn: document.getElementById("libraryAddBtn"),
           libraryCloseBtn: document.getElementById("libraryCloseBtn"),
+          libraryRail: document.getElementById("libraryRail"),
+          libraryRailToggle: document.getElementById("libraryRailToggle"),
           libraryBody: document.getElementById("libraryBody"),
           libraryFolderMenu: document.getElementById("libraryFolderMenu"),
           brandPath: document.getElementById("brandPath"),
@@ -23672,8 +23852,21 @@ Return JSON only.`;
           els.libraryDrawer.setAttribute("aria-hidden", String(!open));
           els.libraryDrawer.inert = !open;
           els.libraryToggleBtn.setAttribute("aria-expanded", String(open));
-          els.libraryToggleBtn.title = open ? "Hide files" : "Show files";
+          els.libraryToggleBtn.title = withShortcutLabel(
+            open ? "Hide files" : "Show files",
+            "global.files",
+          );
+          // The open sidebar covers the rail, and the pinned mark is then
+          // only the mark: keep both out of tab order.
+          els.libraryRail.inert = open;
+          els.libraryRailToggle.inert = open;
           document.body.classList.toggle("library-open", open);
+        }
+
+        // The pinned mark is the toggle people see at every width; the
+        // toolbar's hidden copy only serves the keyboard shortcut.
+        function visibleLibraryToggle() {
+          return els.libraryRailToggle;
         }
 
         function showLibraryDrawer() {
@@ -23687,8 +23880,15 @@ Return JSON only.`;
           snapshotLibraryRecent();
           setLibraryOpenState(true);
           renderLibraryDrawer();
-          // Docked, it is a region beside the document: focus stays put.
-          if (isLibraryDocked()) return;
+          // Docked, it is a region beside the document: focus stays put,
+          // unless it was on the rail the sidebar now covers.
+          if (isLibraryDocked()) {
+            const from = state.libraryDrawerLastFocused;
+            if (from === els.libraryRailToggle || els.libraryRail.contains(from)) {
+              els.libraryCloseBtn.focus();
+            }
+            return;
+          }
           window.requestAnimationFrame(function () {
             els.openFileBtn.focus();
           });
@@ -23705,7 +23905,7 @@ Return JSON only.`;
             options.restoreFocus === false ||
             (isLibraryDocked() && !focusInside)
               ? null
-              : state.libraryDrawerLastFocused || els.libraryToggleBtn;
+              : state.libraryDrawerLastFocused || visibleLibraryToggle();
           if (
             target &&
             (isLibraryDocked() ||
@@ -23713,11 +23913,12 @@ Return JSON only.`;
               target === document.body ||
               els.libraryDrawer.contains(target))
           ) {
-            target = els.libraryToggleBtn;
+            target = visibleLibraryToggle();
           }
           if (focusInside) document.activeElement.blur();
-          if (target) target.focus();
+          // Close first: the rail is inert until the sidebar leaves it.
           setLibraryOpenState(false);
+          if (target) target.focus();
         }
 
         function wireLibraryResize(handle) {
@@ -23805,6 +24006,21 @@ Return JSON only.`;
           els.libraryCloseBtn.addEventListener("click", function () {
             hideLibraryDrawer();
           });
+          els.libraryRailToggle.title = withShortcutLabel("Show files", "global.files");
+          els.libraryCloseBtn.title = withShortcutLabel("Hide files", "global.files");
+          els.libraryRailToggle.addEventListener("click", function () {
+            showLibraryDrawer();
+          });
+          document
+            .getElementById("libraryRailOpenFile")
+            .addEventListener("click", function () {
+              openFile();
+            });
+          document
+            .getElementById("libraryRailOpenFolder")
+            .addEventListener("click", function () {
+              addLibraryFolder();
+            });
           els.libraryOverlay.addEventListener("click", function () {
             hideLibraryDrawer();
           });
@@ -30644,6 +30860,12 @@ Return JSON only.`;
             return;
           }
 
+          if (shortcutMatches(e, "global.files")) {
+            e.preventDefault();
+            els.libraryToggleBtn.click();
+            return;
+          }
+
           if (shortcutMatches(e, "global.save")) {
             e.preventDefault();
             saveCurrentDocument();
@@ -31005,6 +31227,38 @@ Return JSON only.`;
             });
           }
           addHeadingAnchors();
+
+          // The anchor hangs 0.805em of its heading (1.15em at 0.7 size)
+          // into the left margin. That margin depends on the docked Files
+          // sidebar, its width and the reading measure, not just the
+          // viewport, so measure it: when the largest heading's anchor
+          // would not clear it, park every anchor after the heading text.
+          // Resizes of the body also cover new content (its height moves).
+          const ANCHOR_REACH = 1.15 * 0.7;
+          const ANCHOR_BREATHING_ROOM = 8;
+          function syncAnchorRoom() {
+            const body = previewRoot.querySelector(".markdown-body");
+            if (!body) return;
+            const top = ["h1", "h2", "h3", "h4", "h5", "h6"]
+              .map(function (tag) {
+                return body.querySelector(tag + "[data-anchor-ready]");
+              })
+              .find(Boolean);
+            if (!top) return;
+            const need =
+              parseFloat(getComputedStyle(top).fontSize) * ANCHOR_REACH +
+              ANCHOR_BREATHING_ROOM;
+            const room =
+              body.getBoundingClientRect().left -
+              previewRoot.getBoundingClientRect().left;
+            previewRoot.classList.toggle("anchors-inline", room < need);
+          }
+          if (typeof ResizeObserver !== "undefined") {
+            const anchorRoom = new ResizeObserver(syncAnchorRoom);
+            anchorRoom.observe(previewRoot);
+            const anchorBody = previewRoot.querySelector(".markdown-body");
+            if (anchorBody) anchorRoom.observe(anchorBody);
+          }
 
           // ---------- #3 Code block chrome ----------
           function addCodeChrome() {
