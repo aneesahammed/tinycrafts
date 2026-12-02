@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-kf7QmyJgP1eB8mysQJVdL2uNwmIR3/lIXE8qVjmi2DM=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-W9AFfFvwMC5ldD1TUKQ3xhrcJyVSDUtzPJn8sZVFxC4=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -7955,6 +7955,22 @@
       }
       .markdown-body .fm-header + * {
         margin-top: 0;
+      }
+      /* Under a body `# Title` the header is that title's byline: the same
+         12px gap as the stats line of a document without frontmatter. */
+      .markdown-body h1:has(+ .fm-header) {
+        margin-bottom: 12px;
+      }
+      .markdown-body h1 + .fm-header {
+        margin-bottom: 1.6em;
+        padding-bottom: 1em;
+      }
+      #preview > h1 + .fm-header > .fm-tags {
+        margin-bottom: 12px;
+      }
+      #preview > h1 + .fm-header > .fm-meta,
+      #preview > h1 + .fm-header > .fm-meta:empty {
+        margin-bottom: 6px;
       }
       .fm-header .fm-eyebrow {
         margin: 0 0 1em;
@@ -27165,7 +27181,9 @@ Return JSON only.`;
           return key && typeof data[key] === "string" ? data[key].trim() : "";
         }
 
-        function renderFrontmatterHeader(frontmatter, bodyHasTitle) {
+        // bodyTitle: the raw text of the body's first `# H1`, or null.
+        function renderFrontmatterHeader(frontmatter, bodyTitle) {
+          const bodyHasTitle = bodyTitle != null;
           if (!frontmatter || !frontmatter.present) return "";
           const data = frontmatter.data;
           if (!data || typeof data !== "object") {
@@ -27199,7 +27217,22 @@ Return JSON only.`;
             "draft" in data && /^(true|yes)$/i.test(String(data.draft));
           if ("draft" in data) used.draft = true;
           const title = bodyHasTitle ? "" : getFrontmatterTitle(frontmatter);
-          if (title) used[findFrontmatterKey(data, "title")] = true;
+          const sameText = function (a, b) {
+            return (
+              String(a).replace(/\s+/g, " ").trim().toLowerCase() ===
+              String(b).replace(/\s+/g, " ").trim().toLowerCase()
+            );
+          };
+          // A title the body's `# H1` already shows is not repeated in
+          // Properties; a different one stays there.
+          if (
+            title ||
+            (bodyHasTitle &&
+              getFrontmatterTitle(frontmatter) &&
+              sameText(getFrontmatterTitle(frontmatter), bodyTitle))
+          ) {
+            used[findFrontmatterKey(data, "title")] = true;
+          }
           const lede = take("lede", isText);
           const tagsValue = take("tags", function (value) {
             return (
@@ -27368,13 +27401,28 @@ Return JSON only.`;
                 marked.lexer(preprocessed.text, parseOptions),
                 preprocessed,
               );
+              var bodyH1 = tokens.find(function (token) {
+                return token.type === "heading" && token.depth === 1;
+              });
+              var fmHeader = renderFrontmatterHeader(
+                frontmatter,
+                bodyH1 ? bodyH1.text : null,
+              );
+              var body = marked.parser(tokens, parseOptions);
+              // A leading `# Title` is the page title: the header follows it
+              // as its byline, as in Notion and Obsidian, instead of pushing
+              // it down. One parse keeps heading ids deduplicated.
+              var lead = tokens.find(function (token) {
+                return token.type !== "space";
+              });
+              var titleEnd =
+                fmHeader && lead && lead.type === "heading" && lead.depth === 1
+                  ? body.indexOf("</h1>") + 5
+                  : -1;
               html =
-                renderFrontmatterHeader(
-                  frontmatter,
-                  tokens.some(function (token) {
-                    return token.type === "heading" && token.depth === 1;
-                  }),
-                ) + marked.parser(tokens, parseOptions);
+                titleEnd > 4
+                  ? body.slice(0, titleEnd) + fmHeader + body.slice(titleEnd)
+                  : fmHeader + body;
             } catch (error) {
               html =
                 "<pre><code>" +
