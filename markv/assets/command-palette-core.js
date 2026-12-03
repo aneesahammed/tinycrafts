@@ -9,6 +9,12 @@
 
   const GROUP_ORDER = ["command", "file", "draft"];
   const DEFAULT_LIMIT = 80;
+  const fieldCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  const itemFieldsCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  const TITLE_COLLATOR =
+    typeof Intl !== "undefined" && typeof Intl.Collator === "function"
+      ? new Intl.Collator(undefined, { numeric: true, sensitivity: "base" })
+      : null;
 
   function normalizeSearchValue(value) {
     return String(value || "")
@@ -45,37 +51,92 @@
       return item.searchFields;
     }
 
+    const title = item && item.title;
+    const subtitle = item && item.subtitle;
     const keywords = Array.isArray(item && item.keywords)
       ? item.keywords.join(" ")
       : "";
+
+    if (itemFieldsCache && item && typeof item === "object") {
+      const cached = itemFieldsCache.get(item);
+      if (
+        cached &&
+        cached.title === title &&
+        cached.subtitle === subtitle &&
+        cached.keywords === keywords
+      ) {
+        return cached.fields;
+      }
+      const fields = [
+        { value: title, weight: 70 },
+        { value: subtitle, weight: 38 },
+        { value: keywords, weight: 30 },
+      ];
+      itemFieldsCache.set(item, {
+        title: title,
+        subtitle: subtitle,
+        keywords: keywords,
+        fields: fields,
+      });
+      return fields;
+    }
+
     return [
-      { value: item && item.title, weight: 70 },
-      { value: item && item.subtitle, weight: 38 },
+      { value: title, weight: 70 },
+      { value: subtitle, weight: 38 },
       { value: keywords, weight: 30 },
     ];
   }
 
+  function getPreparedField(field) {
+    if (!field || typeof field !== "object") {
+      const norm = normalizeSearchValue(field);
+      return {
+        norm: norm,
+        words: norm ? norm.split(/\s+/) : [],
+        weight: 1,
+      };
+    }
+    const raw = field.value;
+    const weight = Number(field.weight) || 1;
+    if (fieldCache) {
+      const cached = fieldCache.get(field);
+      if (cached && cached.raw === raw && cached.weight === weight) {
+        return cached;
+      }
+    }
+    const norm = normalizeSearchValue(raw);
+    const prepared = {
+      raw: raw,
+      norm: norm,
+      words: norm ? norm.split(/\s+/) : [],
+      weight: weight,
+    };
+    if (fieldCache) fieldCache.set(field, prepared);
+    return prepared;
+  }
+
   function scoreField(field, token) {
-    const value = normalizeSearchValue(field && field.value);
+    const prepared = getPreparedField(field);
+    const value = prepared.norm;
     if (!value) return 0;
-    const weight = Number(field && field.weight) || 1;
-    const words = value.split(/\s+/);
+    const weight = prepared.weight;
+    const words = prepared.words;
 
     if (value === token) return weight + 140;
-    if (words.some(function (word) { return word === token; })) {
-      return weight + 110;
+    for (let i = 0; i < words.length; i += 1) {
+      if (words[i] === token) return weight + 110;
     }
     if (value.startsWith(token)) return weight + 96;
-    if (words.some(function (word) { return word.startsWith(token); })) {
-      return weight + 72;
+    for (let i = 0; i < words.length; i += 1) {
+      if (words[i].startsWith(token)) return weight + 72;
     }
     if (value.includes(token)) return weight + 44;
     if (token.length >= 3 && fuzzyContains(value, token)) return weight + 20;
     return 0;
   }
 
-  function scorePaletteItem(item, query) {
-    const tokens = tokenizeQuery(query);
+  function scorePaletteItemWithTokens(item, tokens) {
     if (!tokens.length) {
       return item && item.defaultVisible !== false
         ? 10000 - (Number(item.defaultRank) || 500)
@@ -88,13 +149,18 @@
       const token = tokens[index];
       let tokenScore = 0;
       for (let fieldIndex = 0; fieldIndex < fields.length; fieldIndex += 1) {
-        tokenScore = Math.max(tokenScore, scoreField(fields[fieldIndex], token));
+        const candidate = scoreField(fields[fieldIndex], token);
+        if (candidate > tokenScore) tokenScore = candidate;
       }
       if (!tokenScore) return 0;
       total += tokenScore;
     }
 
     return total + Math.max(0, 12 - getGroupRank(item && item.type));
+  }
+
+  function scorePaletteItem(item, query) {
+    return scorePaletteItemWithTokens(item, tokenizeQuery(query));
   }
 
   function comparePaletteItems(a, b, query) {
@@ -110,11 +176,15 @@
       (Number(b.item && b.item.defaultRank) || 500);
     if (rankDelta) return rankDelta;
 
-    return String(a.item && a.item.title || "").localeCompare(
-      String(b.item && b.item.title || ""),
-      undefined,
-      { numeric: true, sensitivity: "base" },
-    );
+    const titleA = String((a.item && a.item.title) || "");
+    const titleB = String((b.item && b.item.title) || "");
+    if (TITLE_COLLATOR) {
+      return TITLE_COLLATOR.compare(titleA, titleB);
+    }
+    return titleA.localeCompare(titleB, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
   }
 
   function mergeRanges(ranges) {
@@ -137,14 +207,16 @@
     return merged;
   }
 
-  function getLiteralMatchRanges(text, query) {
+  function getLiteralMatchRangesWithTokens(text, tokens) {
+    if (!tokens.length) return [];
     const source = String(text || "");
+    if (!source) return [];
     const lower = source.toLowerCase();
-    const tokens = tokenizeQuery(query);
     const ranges = [];
 
-    tokens.forEach(function (token) {
-      if (!token) return;
+    for (let t = 0; t < tokens.length; t += 1) {
+      const token = tokens[t];
+      if (!token) continue;
       let offset = 0;
       while (offset < lower.length) {
         const index = lower.indexOf(token, offset);
@@ -152,18 +224,22 @@
         ranges.push({ start: index, end: index + token.length });
         offset = index + Math.max(1, token.length);
       }
-    });
+    }
 
-    return mergeRanges(ranges);
+    return ranges.length ? mergeRanges(ranges) : [];
   }
 
-  function decorateResult(item, score, query) {
+  function getLiteralMatchRanges(text, query) {
+    return getLiteralMatchRangesWithTokens(text, tokenizeQuery(query));
+  }
+
+  function decorateResultWithTokens(item, score, tokens) {
     return {
       item: item,
       score: score,
       matches: {
-        title: getLiteralMatchRanges(item && item.title, query),
-        subtitle: getLiteralMatchRanges(item && item.subtitle, query),
+        title: getLiteralMatchRangesWithTokens(item && item.title, tokens),
+        subtitle: getLiteralMatchRangesWithTokens(item && item.subtitle, tokens),
       },
     };
   }
@@ -172,18 +248,30 @@
     const list = Array.isArray(items) ? items : [];
     const opts = options || {};
     const limit = Number(opts.limit) > 0 ? Number(opts.limit) : DEFAULT_LIMIT;
-    const results = [];
+    const tokens = tokenizeQuery(query);
+    const scored = [];
 
-    list.forEach(function (item) {
-      const score = scorePaletteItem(item, query);
-      if (score <= 0) return;
-      results.push(decorateResult(item, score, query));
-    });
+    for (let i = 0; i < list.length; i += 1) {
+      const item = list[i];
+      const score = scorePaletteItemWithTokens(item, tokens);
+      if (score <= 0) continue;
+      scored.push({ item: item, score: score });
+    }
 
-    results.sort(function (a, b) {
+    scored.sort(function (a, b) {
       return comparePaletteItems(a, b, query);
     });
-    return results.slice(0, limit);
+
+    const sliced = scored.slice(0, limit);
+    const results = new Array(sliced.length);
+    for (let i = 0; i < sliced.length; i += 1) {
+      results[i] = decorateResultWithTokens(
+        sliced[i].item,
+        sliced[i].score,
+        tokens,
+      );
+    }
+    return results;
   }
 
   function groupPaletteResults(results) {

@@ -116,6 +116,8 @@
     });
   }
 
+  const folderItemsCache = typeof WeakMap === "function" ? new WeakMap() : null;
+
   function collectLibraryItems(env) {
     const items = [];
     asList(env.state && env.state.libraryFolders).forEach(function (folder) {
@@ -125,12 +127,28 @@
       if (!canOpen && !knownButLocked) return;
       const folderLabel = folder.displayLabel || folder.name || "Folder";
 
+      if (folderItemsCache) {
+        const cached = folderItemsCache.get(folder);
+        if (
+          cached &&
+          cached.tree === folder.tree &&
+          cached.status === folder.status &&
+          cached.folderLabel === folderLabel
+        ) {
+          for (let i = 0; i < cached.items.length; i += 1) {
+            items.push(cached.items[i]);
+          }
+          return;
+        }
+      }
+
+      const folderItems = [];
       walkLibraryTree(folder.tree, function (node) {
         const path = String(node.path || "");
         const name = node.name || basename(path);
         const subtitle = folderLabel + " / " + path;
         const disabled = !canOpen || !node.handle;
-        items.push({
+        folderItems.push({
           id: "file:" + folder.id + ":" + path,
           type: "file",
           groupLabel: "Files",
@@ -157,6 +175,18 @@
           },
         });
       });
+
+      if (folderItemsCache) {
+        folderItemsCache.set(folder, {
+          tree: folder.tree,
+          status: folder.status,
+          folderLabel: folderLabel,
+          items: folderItems,
+        });
+      }
+      for (let i = 0; i < folderItems.length; i += 1) {
+        items.push(folderItems[i]);
+      }
     });
     return items;
   }
@@ -197,25 +227,16 @@
     return Boolean(
       env.els &&
         env.els.editor &&
-        String(env.els.editor.value || "").trim(),
+        /\S/.test(env.els.editor.value || ""),
     );
   }
 
   function canShare(env) {
-    const text = env.els && env.els.editor ? env.els.editor.value || "" : "";
+    if (!hasContent(env)) return false;
     if (!env.libraryCore || typeof env.libraryCore.getShareSnapshotState !== "function") {
-      return Boolean(text.trim());
+      return true;
     }
-    return Boolean(
-      env.libraryCore.getShareSnapshotState({
-        text: text,
-        currentName: env.state && env.state.currentName,
-        view:
-          typeof env.isEditModeActive === "function" && env.isEditModeActive()
-            ? "edit"
-            : "preview",
-      }).canShare,
-    );
+    return typeof TextEncoder === "function";
   }
 
   function createCommands(env) {

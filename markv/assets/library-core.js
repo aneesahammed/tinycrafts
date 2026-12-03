@@ -1272,6 +1272,66 @@
     };
   }
 
+  const docSlugsCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  const linkMetaCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  const documentsGraphCache =
+    typeof WeakMap === "function" ? new WeakMap() : null;
+
+  function getDocSlugs(doc) {
+    if (!doc || typeof doc !== "object") {
+      return { titleSlug: "", baseSlug: "" };
+    }
+    if (docSlugsCache) {
+      const cached = docSlugsCache.get(doc);
+      if (cached && cached.title === doc.title && cached.path === doc.path) {
+        return cached;
+      }
+    }
+    const entry = {
+      title: doc.title,
+      path: doc.path,
+      titleSlug: slugifyLibraryText(doc.title),
+      baseSlug: slugifyLibraryText(
+        stripLibraryExtension(getLibraryPathBase(doc.path)),
+      ),
+    };
+    if (docSlugsCache) docSlugsCache.set(doc, entry);
+    return entry;
+  }
+
+  function getLinkMeta(link) {
+    if (!link || typeof link !== "object") {
+      return { normalizedPath: "", wikiSlug: "" };
+    }
+    const rawNormalized = link.normalizedPath;
+    const rawTarget = link.rawTarget;
+    const label = link.label;
+    const kind = link.kind;
+    if (linkMetaCache) {
+      const cached = linkMetaCache.get(link);
+      if (
+        cached &&
+        cached.rawNormalized === rawNormalized &&
+        cached.rawTarget === rawTarget &&
+        cached.label === label &&
+        cached.kind === kind
+      ) {
+        return cached;
+      }
+    }
+    const entry = {
+      rawNormalized: rawNormalized,
+      rawTarget: rawTarget,
+      label: label,
+      kind: kind,
+      normalizedPath: normalizeLibraryPath(rawNormalized),
+      wikiSlug:
+        kind === "wikilink" ? slugifyLibraryText(rawTarget || label) : "",
+    };
+    if (linkMetaCache) linkMetaCache.set(link, entry);
+    return entry;
+  }
+
   function buildLibraryKnownPathMaps(docs) {
     const byPath = new Map();
     const byTitleSlug = new Map();
@@ -1290,12 +1350,9 @@
 
     docs.forEach(function (doc) {
       byPath.set(doc.path, doc);
-      setUnique(byTitleSlug, slugifyLibraryText(doc.title), doc.path);
-      setUnique(
-        byBaseSlug,
-        slugifyLibraryText(stripLibraryExtension(getLibraryPathBase(doc.path))),
-        doc.path,
-      );
+      const slugs = getDocSlugs(doc);
+      setUnique(byTitleSlug, slugs.titleSlug, doc.path);
+      setUnique(byBaseSlug, slugs.baseSlug, doc.path);
     });
 
     return {
@@ -1306,13 +1363,115 @@
   }
 
   function resolveLibraryContextLink(link, maps) {
-    const normalized = normalizeLibraryPath(link && link.normalizedPath);
-    if (normalized && maps.byPath.has(normalized)) return normalized;
-    if (link && link.kind === "wikilink") {
-      const slug = slugifyLibraryText(link.rawTarget || link.label);
-      return maps.byTitleSlug.get(slug) || maps.byBaseSlug.get(slug) || "";
+    const meta = getLinkMeta(link);
+    if (meta.normalizedPath && maps.byPath.has(meta.normalizedPath)) {
+      return meta.normalizedPath;
+    }
+    if (link && link.kind === "wikilink" && meta.wikiSlug) {
+      return (
+        maps.byTitleSlug.get(meta.wikiSlug) ||
+        maps.byBaseSlug.get(meta.wikiSlug) ||
+        ""
+      );
     }
     return "";
+  }
+
+  function getDocumentsGraphIndex(documents) {
+    if (documentsGraphCache) {
+      const cached = documentsGraphCache.get(documents);
+      if (
+        cached &&
+        cached.length === documents.length &&
+        cached.first === documents[0] &&
+        cached.last === documents[documents.length - 1]
+      ) {
+        return cached;
+      }
+    }
+
+    const docList = [];
+    const docIndexByPath = new Map();
+    const byPath = new Map();
+    const pathsByTitleSlug = new Map();
+    const pathsByBaseSlug = new Map();
+    const inboundByPath = new Map();
+    const inboundByWikiSlug = new Map();
+
+    function pushUnique(map, key, value) {
+      if (!key) return;
+      let list = map.get(key);
+      if (!list) {
+        list = [value];
+        map.set(key, list);
+        return;
+      }
+      if (list[list.length - 1] !== value && list.indexOf(value) === -1) {
+        list.push(value);
+      }
+    }
+
+    for (let i = 0; i < documents.length; i += 1) {
+      const rawDoc = documents[i];
+      const path = normalizeLibraryPath(rawDoc && rawDoc.path);
+      if (!path || docIndexByPath.has(path) || !isSupportedLibraryFile(path)) {
+        continue;
+      }
+      const doc = rawDoc.path === path ? rawDoc : Object.assign({}, rawDoc, { path: path });
+      const idx = docList.length;
+      docList.push(doc);
+      docIndexByPath.set(path, idx);
+      byPath.set(path, doc);
+
+      const slugs = getDocSlugs(doc);
+      pushUnique(pathsByTitleSlug, slugs.titleSlug, path);
+      pushUnique(pathsByBaseSlug, slugs.baseSlug, path);
+
+      const links = Array.isArray(doc.links) ? doc.links : [];
+      for (let l = 0; l < links.length; l += 1) {
+        const meta = getLinkMeta(links[l]);
+        if (meta.normalizedPath) {
+          pushUnique(inboundByPath, meta.normalizedPath, idx);
+        }
+        if (meta.wikiSlug) {
+          pushUnique(inboundByWikiSlug, meta.wikiSlug, idx);
+        }
+      }
+    }
+
+    const built = {
+      length: documents.length,
+      first: documents[0],
+      last: documents[documents.length - 1],
+      docList: docList,
+      docIndexByPath: docIndexByPath,
+      byPath: byPath,
+      pathsByTitleSlug: pathsByTitleSlug,
+      pathsByBaseSlug: pathsByBaseSlug,
+      inboundByPath: inboundByPath,
+      inboundByWikiSlug: inboundByWikiSlug,
+    };
+    if (documentsGraphCache) documentsGraphCache.set(documents, built);
+    return built;
+  }
+
+  function resolveUniqueSlugWithOverride(map, slug, overridePath, oldSlug, newSlug) {
+    if (!slug) return "";
+    const baseList = map.get(slug);
+    let candidate = "";
+    if (baseList) {
+      for (let i = 0; i < baseList.length; i += 1) {
+        const p = baseList[i];
+        if (p === overridePath && oldSlug !== newSlug) continue;
+        if (!candidate) candidate = p;
+        else if (candidate !== p) return "";
+      }
+    }
+    if (overridePath && newSlug === slug) {
+      if (!candidate) candidate = overridePath;
+      else if (candidate !== overridePath) return "";
+    }
+    return candidate;
   }
 
   function dedupeByPath(items) {
@@ -1331,6 +1490,167 @@
     const currentPath = normalizeLibraryPath(source.currentPath);
     const files = Array.isArray(source.files) ? source.files : [];
     const currentMarkdown = String(source.currentMarkdown || "");
+
+    if (!files.length && currentPath && Array.isArray(source.documents)) {
+      const indexed = getDocumentsGraphIndex(source.documents);
+      const current = parseLibraryMarkdownContext({
+        path: currentPath,
+        text: currentMarkdown,
+      });
+      const existingIndex = indexed.docIndexByPath.has(currentPath)
+        ? indexed.docIndexByPath.get(currentPath)
+        : -1;
+      const oldDoc = existingIndex >= 0 ? indexed.docList[existingIndex] : null;
+      const oldSlugs = oldDoc
+        ? getDocSlugs(oldDoc)
+        : { titleSlug: "", baseSlug: "" };
+      const currentSlugs = getDocSlugs(current);
+
+      const parsedDocs = indexed.docList.slice();
+      if (existingIndex === -1) {
+        parsedDocs.unshift(current);
+      } else {
+        parsedDocs[existingIndex] = current;
+      }
+
+      const hasPath = function (p) {
+        return p === currentPath || indexed.byPath.has(p);
+      };
+      const getDoc = function (p) {
+        return p === currentPath ? current : indexed.byPath.get(p);
+      };
+      const resolveLink = function (link) {
+        const meta = getLinkMeta(link);
+        if (meta.normalizedPath && hasPath(meta.normalizedPath)) {
+          return meta.normalizedPath;
+        }
+        if (link && link.kind === "wikilink" && meta.wikiSlug) {
+          return (
+            resolveUniqueSlugWithOverride(
+              indexed.pathsByTitleSlug,
+              meta.wikiSlug,
+              currentPath,
+              oldSlugs.titleSlug,
+              currentSlugs.titleSlug,
+            ) ||
+            resolveUniqueSlugWithOverride(
+              indexed.pathsByBaseSlug,
+              meta.wikiSlug,
+              currentPath,
+              oldSlugs.baseSlug,
+              currentSlugs.baseSlug,
+            ) ||
+            ""
+          );
+        }
+        return "";
+      };
+
+      const outboundLinks = dedupeByPath(
+        current.links
+          .map(function (link) {
+            const resolvedPath = resolveLink(link);
+            const target = resolvedPath ? getDoc(resolvedPath) : null;
+            if (!target || resolvedPath === current.path) return null;
+            return {
+              path: resolvedPath,
+              title: target.title,
+              label: link.label,
+              summary: target.summary,
+              categories: target.categories.slice(),
+              related: Boolean(link.inRelatedSection),
+              kind: link.kind,
+            };
+          })
+          .filter(Boolean),
+      );
+
+      const candidateSet = new Set();
+      const addCandidates = function (list) {
+        if (!list) return;
+        for (let i = 0; i < list.length; i += 1) candidateSet.add(list[i]);
+      };
+      addCandidates(indexed.inboundByPath.get(current.path));
+      addCandidates(indexed.inboundByWikiSlug.get(currentSlugs.titleSlug));
+      addCandidates(indexed.inboundByWikiSlug.get(currentSlugs.baseSlug));
+
+      const candidateIndices = Array.from(candidateSet).sort(function (a, b) {
+        return a - b;
+      });
+      const backlinkCounts = new Map();
+      const rawBacklinks = [];
+      for (let c = 0; c < candidateIndices.length; c += 1) {
+        const doc = indexed.docList[candidateIndices[c]];
+        if (!doc || doc.path === current.path) continue;
+        let count = 0;
+        const links = Array.isArray(doc.links) ? doc.links : [];
+        for (let l = 0; l < links.length; l += 1) {
+          if (resolveLink(links[l]) === current.path) count += 1;
+        }
+        if (!count) continue;
+        backlinkCounts.set(doc.path, count);
+        rawBacklinks.push({
+          path: doc.path,
+          title: doc.title,
+          summary: doc.summary,
+          categories: doc.categories.slice(),
+          occurrenceCount: count,
+        });
+      }
+      const backlinks = dedupeByPath(rawBacklinks);
+
+      const outboundByPath = new Map();
+      outboundLinks.forEach(function (item) {
+        outboundByPath.set(item.path, item);
+      });
+      const backlinkByPath = new Map();
+      backlinks.forEach(function (item) {
+        backlinkByPath.set(item.path, item);
+      });
+
+      const neighborPaths = new Set(
+        outboundLinks.concat(backlinks).map(function (item) {
+          return item.path;
+        }),
+      );
+      const neighbors = Array.from(neighborPaths)
+        .map(function (path) {
+          const doc = getDoc(path);
+          const outbound = outboundByPath.get(path);
+          const inbound = backlinkByPath.get(path);
+          return {
+            path: path,
+            title: doc ? doc.title : titleFromLibraryPath(path),
+            summary: doc ? doc.summary : "",
+            categories: doc ? doc.categories.slice() : [],
+            backlinkCount: backlinkCounts.get(path) || 0,
+            direction:
+              outbound && inbound
+                ? "bidirectional"
+                : outbound
+                  ? "outbound"
+                  : "inbound",
+            related: Boolean(outbound && outbound.related),
+          };
+        })
+        .sort(function (a, b) {
+          if (a.related !== b.related) return a.related ? -1 : 1;
+          return compareLibraryNames(a.title, b.title);
+        });
+
+      return {
+        current: current,
+        files: parsedDocs,
+        outboundLinks: outboundLinks,
+        backlinks: backlinks,
+        neighbors: neighbors,
+        stats: {
+          fileCount: parsedDocs.length,
+          neighborCount: neighbors.length,
+        },
+      };
+    }
+
     const parsedDocs = [];
     const seenPaths = new Set();
 

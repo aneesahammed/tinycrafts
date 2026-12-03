@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-6v/mtVIXB5kfOmAz7VO+Obo10iCAqPo+uSEh+85cbrE=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-Z/PYh8fvgSBd+Q5eJUdTXmgjoHZfICJ0xgN0tUvXEs0=' 'sha256-ITSVq5VlTgdU5q+DHYGw4aLXQwCKn1xQnHwW9LIDhQM=' 'sha256-iknxr6mXsKtXwRbmVWld4uTD5NLhmB6gxd6MhpOwMrs=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-jedzqlPrC3mbq8EtwjQCBJYI8F1hELXPLOSTBCNi3EU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -33,25 +33,6 @@
       href="./assets/icons/icon-512.png"
     />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-    <link rel="stylesheet" href="assets/command-palette.css?v=3" />
-    <link rel="stylesheet" href="assets/welcome.css?v=6" />
-
-    <script src="assets/analytics.js"></script>
-    <script src="assets/library-core.js?v=22"></script>
-    <script src="assets/visual-blocks.js?v=16"></script>
-    <script src="assets/shortcut-registry.js?v=6"></script>
-    <script src="assets/editor-markdown-actions.js?v=5"></script>
-    <script src="assets/editor-find.js?v=2"></script>
-    <script src="assets/command-palette-core.js?v=2"></script>
-    <script src="assets/command-palette-host.js?v=11"></script>
-    <script src="assets/command-palette.js?v=6"></script>
-    <script src="assets/reader-palettes.js?v=6"></script>
-    <script src="assets/export-core.js?v=4"></script>
-    <script src="assets/export-host.js?v=9"></script>
-    <script src="assets/csv-sheet.js?v=1"></script>
-    <script src="assets/ai-help.js?v=1"></script>
-    <script src="assets/pwa.js?v=2"></script>
-    <script src="assets/welcome.js?v=7"></script>
     <script>
       (function () {
         "use strict";
@@ -114,6 +95,9 @@
         } catch (_error) {}
       })();
     </script>
+    <script src="assets/reader-palettes.js?v=6"></script>
+    <link rel="stylesheet" href="assets/command-palette.css?v=3" />
+    <link rel="stylesheet" href="assets/welcome.css?v=6" />
 
     <style>
       /* ============================================================
@@ -3358,13 +3342,11 @@
         font-size: 11px;
         font-weight: 500;
         color: var(--fg-muted);
-        background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+        background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
         border: 1px solid var(--border-soft);
         border-radius: 6px;
         text-transform: lowercase;
         letter-spacing: 0.03em;
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
       }
       .code-copy-btn {
         display: inline-flex;
@@ -3374,15 +3356,13 @@
         height: 22px;
         padding: 0;
         color: var(--fg-muted);
-        background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+        background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
         border: 1px solid var(--border-soft);
         border-radius: 6px;
         cursor: pointer;
         transition:
           color var(--motion-micro) var(--ease-calm),
           background var(--motion-micro) var(--ease-calm);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
       }
       .code-copy-btn:hover {
         color: var(--fg-default);
@@ -3746,6 +3726,7 @@
         margin: 1.5em 0;
         padding: 18px 22px;
         overflow: auto;
+        contain: layout style;
         color: var(--reader-code-fg, var(--fg-default));
         background: var(--code-block-bg);
         border: 1px solid var(--border-soft);
@@ -4459,6 +4440,11 @@
           filter 220ms;
       }
 
+      #mindmapStage.is-panning .mm-node-card {
+        filter: none;
+        transition: none;
+      }
+
       .mm-node.is-interactive:hover .mm-node-card {
         stroke: var(--mm-node-border-hover);
         filter: var(--mm-node-filter-hover);
@@ -5141,6 +5127,7 @@
         margin: 1.5em 0;
         max-width: 100%;
         overflow: auto;
+        contain: layout style;
         border: 1px solid
           var(--reader-border-default, var(--border-default));
         border-radius: 8px;
@@ -5491,6 +5478,7 @@
         }
         .export-print-document.markdown-body pre,
         .export-print-document.markdown-body .mermaid-block {
+          contain: none;
           background: var(--reader-code-bg) !important;
           border-color: var(--reader-border-default) !important;
         }
@@ -5504,6 +5492,7 @@
         .export-print-document.markdown-body .csv-sheet-wrap {
           max-width: 100%;
           overflow: visible;
+          contain: none;
           border-color: var(--reader-border-default) !important;
           box-shadow: none;
           break-inside: auto;
@@ -11302,6 +11291,22 @@ Drop a .md file anywhere on the page, or open one from Files."
       </div>
     </div>
 
+    <script async src="assets/analytics.js"></script>
+    <script src="assets/library-core.js?v=22"></script>
+    <script src="assets/visual-blocks.js?v=16"></script>
+    <script src="assets/shortcut-registry.js?v=6"></script>
+    <script src="assets/editor-markdown-actions.js?v=5"></script>
+    <script src="assets/editor-find.js?v=2"></script>
+    <script src="assets/command-palette-core.js?v=2"></script>
+    <script src="assets/command-palette-host.js?v=11"></script>
+    <script src="assets/command-palette.js?v=6"></script>
+    <script src="assets/export-core.js?v=4"></script>
+    <script src="assets/export-host.js?v=9"></script>
+    <script src="assets/csv-sheet.js?v=1"></script>
+    <script src="assets/ai-help.js?v=1"></script>
+    <script src="assets/pwa.js?v=2"></script>
+    <script src="assets/welcome.js?v=7"></script>
+
     <script>
       /**
        * marked - a markdown parser
@@ -15693,8 +15698,15 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
          * labels across up to two lines. Returns width, height, and the
          * pre-wrapped lines array to render as <tspan>s.
          */
+        const nodeCardMeasureCache = new Map();
+
         function measureNodeCard(node) {
           const label = node.label || "";
+          const cacheKey =
+            node.depth + "\0" + (node.type || "") + "\0" + label;
+          const cached = nodeCardMeasureCache.get(cacheKey);
+          if (cached) return cached;
+
           const isRoot = node.depth === 0;
           const isPrimary = node.depth === 1;
           const paddingX = isRoot ? 48 : 36;
@@ -15706,31 +15718,38 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           const maxWidth = isRoot ? 560 : isPrimary ? 380 : 300;
           const maxLines = 2;
 
+          let measured;
           const singleLineWidth = measureMMText(label, node.depth) + paddingX;
           if (singleLineWidth <= maxWidth) {
-            return {
+            measured = {
               width: Math.max(minWidth, singleLineWidth),
               height: badgeHeight + lineHeight + paddingY,
               lines: [label],
             };
+          } else {
+            const lines = wrapMMLabel(
+              label,
+              node.depth,
+              maxWidth - paddingX,
+              maxLines,
+            );
+            let widest = 0;
+            for (const ln of lines) {
+              const w = measureMMText(ln, node.depth);
+              if (w > widest) widest = w;
+            }
+            measured = {
+              width: Math.max(minWidth, widest + paddingX),
+              height: badgeHeight + lines.length * lineHeight + paddingY,
+              lines,
+            };
           }
 
-          const lines = wrapMMLabel(
-            label,
-            node.depth,
-            maxWidth - paddingX,
-            maxLines,
-          );
-          let widest = 0;
-          for (const ln of lines) {
-            const w = measureMMText(ln, node.depth);
-            if (w > widest) widest = w;
+          if (nodeCardMeasureCache.size >= 512) {
+            nodeCardMeasureCache.clear();
           }
-          return {
-            width: Math.max(minWidth, widest + paddingX),
-            height: badgeHeight + lines.length * lineHeight + paddingY,
-            lines,
-          };
+          nodeCardMeasureCache.set(cacheKey, measured);
+          return measured;
         }
 
         /* ============================================================
@@ -15942,7 +15961,13 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           }
         }
 
+        let mindmapTransformRaf = 0;
+
         function applyMindmapTransform() {
+          if (mindmapTransformRaf) {
+            window.cancelAnimationFrame(mindmapTransformRaf);
+            mindmapTransformRaf = 0;
+          }
           const { svgRoot, zoomLabel } = getMindmapEls();
           if (!svgRoot) return;
           svgRoot.setAttribute(
@@ -15952,6 +15977,14 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           if (zoomLabel) {
             zoomLabel.textContent = `${Math.round(mindmapState.scale * 100)}%`;
           }
+        }
+
+        function scheduleMindmapTransform() {
+          if (mindmapTransformRaf) return;
+          mindmapTransformRaf = window.requestAnimationFrame(function () {
+            mindmapTransformRaf = 0;
+            applyMindmapTransform();
+          });
         }
 
         function fitMindmapToView(animated) {
@@ -15985,7 +16018,7 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           applyMindmapTransform();
         }
 
-        function setMindmapZoom(nextScale, focalX, focalY) {
+        function setMindmapZoom(nextScale, focalX, focalY, deferPaint) {
           const clamped = Math.max(0.3, Math.min(2.5, nextScale));
           if (typeof focalX === "number" && typeof focalY === "number") {
             // Zoom around the focal point (screen coords inside stage).
@@ -15998,7 +16031,8 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           } else {
             mindmapState.scale = clamped;
           }
-          applyMindmapTransform();
+          if (deferPaint) scheduleMindmapTransform();
+          else applyMindmapTransform();
         }
 
         function getMindmapTypeColor(type) {
@@ -16482,17 +16516,23 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           });
 
           // Wheel zoom
+          let wheelStageRect = null;
+          let wheelRectStamp = 0;
           stage.addEventListener(
             "wheel",
             (event) => {
               if (viewer.getAttribute("aria-hidden") === "true") return;
               event.preventDefault();
-              const rect = stage.getBoundingClientRect();
-              const focalX = event.clientX - rect.left;
-              const focalY = event.clientY - rect.top;
+              const now = performance.now();
+              if (!wheelStageRect || now - wheelRectStamp > 120) {
+                wheelStageRect = stage.getBoundingClientRect();
+                wheelRectStamp = now;
+              }
+              const focalX = event.clientX - wheelStageRect.left;
+              const focalY = event.clientY - wheelStageRect.top;
               const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
               svgRoot.classList.add("is-interactive");
-              setMindmapZoom(mindmapState.scale * factor, focalX, focalY);
+              setMindmapZoom(mindmapState.scale * factor, focalX, focalY, true);
             },
             { passive: false },
           );
@@ -16517,12 +16557,13 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
             const dy = event.clientY - mindmapState.panStartY;
             mindmapState.tx = mindmapState.panStartTx + dx;
             mindmapState.ty = mindmapState.panStartTy + dy;
-            applyMindmapTransform();
+            scheduleMindmapTransform();
           });
           const endPan = (event) => {
             if (!mindmapState.isPanning) return;
             mindmapState.isPanning = false;
             stage.classList.remove("is-panning");
+            applyMindmapTransform();
             try {
               stage.releasePointerCapture(event.pointerId);
             } catch (_) {}
@@ -17308,33 +17349,65 @@ Return JSON only.`;
         function updateLibraryContextDocument(folder, path, markdown) {
           const index = folder && libraryContextIndexes.get(folder);
           if (!index || index.handles !== folder.fileHandlesByPath) return;
-          index.documents.set(path, libraryCore.parseLibraryMarkdownContext({
-            path: path, text: markdown,
-          }));
+          if (index.lastMarkdown && index.lastMarkdown.get(path) === markdown) {
+            return;
+          }
+          index.documents.set(
+            path,
+            libraryCore.parseLibraryMarkdownContext({
+              path: path,
+              text: markdown,
+            }),
+          );
+          if (index.lastMarkdown) index.lastMarkdown.set(path, markdown);
+          index.documentsArray = null;
         }
 
         async function getLibraryContextDocuments(folder, currentPath, markdown) {
           let index = libraryContextIndexes.get(folder);
           if (!index || index.handles !== folder.fileHandlesByPath) {
-            index = { handles: folder.fileHandlesByPath, documents: new Map(), promise: null };
+            index = {
+              handles: folder.fileHandlesByPath,
+              documents: new Map(),
+              lastMarkdown: new Map(),
+              documentsArray: null,
+              promise: null,
+            };
             libraryContextIndexes.set(folder, index);
           }
           updateLibraryContextDocument(folder, currentPath, markdown);
           if (!index.promise) {
             index.promise = (async function () {
               const paths = getOrderedLibraryMindmapPaths(folder, currentPath);
+              let cursor = 0;
               let processed = 0;
-              for (const path of paths) {
-                if (index.handles !== folder.fileHandlesByPath ||
-                    getLibraryFolderById(folder.id) !== folder) return;
-                if (!index.documents.has(path)) {
-                  const doc = await readLibraryMindmapFile(folder, path);
-                  // An opened/saved file may have supplied fresher metadata
-                  // while this background read was pending.
-                  if (doc && !index.documents.has(path)) index.documents.set(path, doc);
+              const workerCount = Math.min(6, paths.length);
+              async function runWorker() {
+                while (cursor < paths.length) {
+                  if (
+                    index.handles !== folder.fileHandlesByPath ||
+                    getLibraryFolderById(folder.id) !== folder
+                  ) {
+                    return;
+                  }
+                  const path = paths[cursor++];
+                  if (!index.documents.has(path)) {
+                    const doc = await readLibraryMindmapFile(folder, path);
+                    // An opened/saved file may have supplied fresher metadata
+                    // while this background read was pending.
+                    if (doc && !index.documents.has(path)) {
+                      index.documents.set(path, doc);
+                      index.documentsArray = null;
+                    }
+                  }
+                  if (++processed % 24 === 0) await yieldToUi();
                 }
-                if (++processed % 20 === 0) await yieldToUi();
               }
+              const workers = [];
+              for (let w = 0; w < workerCount; w += 1) {
+                workers.push(runWorker());
+              }
+              await Promise.all(workers);
             })().catch(function (error) {
               if (libraryContextIndexes.get(folder) === index) libraryContextIndexes.delete(folder);
               throw error;
@@ -17342,7 +17415,10 @@ Return JSON only.`;
           }
           await index.promise;
           if (index.handles !== folder.fileHandlesByPath) return [];
-          return Array.from(index.documents.values());
+          if (!index.documentsArray) {
+            index.documentsArray = Array.from(index.documents.values());
+          }
+          return index.documentsArray;
         }
 
         async function buildActiveLibraryMindmapContext(markdown) {
@@ -19296,7 +19372,13 @@ Return JSON only.`;
             }),
           );
           scheduleUntitledDraftWrite(next);
-          if (state.libraryIsOpen) renderLibraryDrawer();
+          if (
+            state.libraryIsOpen &&
+            (Boolean(draft.dirty) !== dirty ||
+              (draft.title || "") !== (next.title || ""))
+          ) {
+            renderLibraryDrawer();
+          }
           return next;
         }
 
@@ -19556,7 +19638,7 @@ Return JSON only.`;
         }
 
         function getReaderSaveState() {
-          const hasContent = Boolean((els.editor.value || "").trim());
+          const hasContent = /\S/.test(els.editor.value || "");
           if (typeof libraryCore.getReaderSaveState === "function") {
             return libraryCore.getReaderSaveState({
               sourceMode: state.sourceMode,
@@ -19616,7 +19698,7 @@ Return JSON only.`;
             hasFileHandle: Boolean(state.fileHandle),
             hasLibraryFileHandle: Boolean(state.libraryCurrentFileHandle),
             librarySourceType: getActiveLibrarySourceType(),
-            hasContent: Boolean((els.editor.value || "").trim()),
+            hasContent: /\S/.test(els.editor.value || ""),
             currentName: state.currentName,
             editMode: isEditModeActive(),
             dirty: state.dirty,
@@ -19836,6 +19918,8 @@ Return JSON only.`;
           }
           state.dirty = false;
           state.hasSessionDraft = false;
+          state.lastHandleMtime = null;
+          state.lastHandleSize = null;
           updateUiState();
 
           if (options.rerender === false) {
@@ -21763,6 +21847,12 @@ Return JSON only.`;
           syncCurrentHighlights();
           unwrapHighlights();
 
+          if (!state.currentHighlights.length) {
+            state.resolvedHighlights = [];
+            if (state.activeHighlightId) hideActiveHighlight();
+            return;
+          }
+
           const model = getPreviewTextModel();
           const resolved = [];
 
@@ -21806,8 +21896,6 @@ Return JSON only.`;
             state.highlightDocKey = bucket;
             state.currentHighlights = readHighlightsForCurrentDocument();
             hideHighlightUndoToast();
-          } else {
-            state.currentHighlights = readHighlightsForCurrentDocument();
           }
         }
 
@@ -23180,6 +23268,7 @@ Return JSON only.`;
           drawer.setAttribute("aria-hidden", "true");
           drawer.inert = true;
           overlay.setAttribute("aria-hidden", "true");
+          overlay.hidden = true;
           openBtn.setAttribute("aria-expanded", "false");
         }
 
@@ -23335,6 +23424,8 @@ Return JSON only.`;
         }
 
         function hydrateLibraryImages(rootEl) {
+          const pendingBlocks = state.pendingHydrateBlocks;
+          state.pendingHydrateBlocks = null;
           const folderId = state.libraryActiveFolderId;
           // One place notices every folder switch, so blob URLs never leak.
           if (state.libraryImageFolderId !== folderId) {
@@ -23342,7 +23433,10 @@ Return JSON only.`;
             state.libraryImageFolderId = folderId;
           }
           if (!rootEl || !folderId) return;
-          rootEl.querySelectorAll("img[data-library-src]").forEach(function (image) {
+          const images = pendingBlocks
+            ? findInBlocks(pendingBlocks, "img[data-library-src]")
+            : rootEl.querySelectorAll("img[data-library-src]");
+          images.forEach(function (image) {
             if (image.hasAttribute("src")) return;
             const path = image.getAttribute("data-library-src");
             // Synchronous on a cache hit so re-rendered blocks never flash.
@@ -23381,9 +23475,24 @@ Return JSON only.`;
           state.libraryImageFiles.clear();
         }
 
-        // DOMParser builds an inert document: no scripts run, nothing loads.
+        // Fast-path plain <title>/<h1> tags; fall back to inert DOMParser for entities/nested markup.
         function readHtmlFileMeta(html) {
-          const doc = new DOMParser().parseFromString(html, "text/html");
+          const source = String(html || "");
+          const titleMatch = source.match(/<title\b[^>]*>([^<&]*)<\/title>/i);
+          if (titleMatch && titleMatch[1].trim()) {
+            return {
+              title: titleMatch[1].replace(/\s+/g, " ").trim(),
+              status: "",
+            };
+          }
+          const h1Match = source.match(/<h1\b[^>]*>([^<&]*)<\/h1>/i);
+          if (h1Match && h1Match[1].trim()) {
+            return {
+              title: h1Match[1].replace(/\s+/g, " ").trim(),
+              status: "",
+            };
+          }
+          const doc = new DOMParser().parseFromString(source, "text/html");
           const heading = doc.querySelector("h1");
           return {
             title:
@@ -23467,11 +23576,26 @@ Return JSON only.`;
         async function loadLibraryTitles() {
           if (libraryTitlesLoading || !state.libraryIsOpen) return;
           libraryTitlesLoading = true;
+          let updatedAny = false;
           try {
+            const applyRowMeta = function (row) {
+              const path = row.dataset.path;
+              const meta = getLibraryFileMeta(row.dataset.folderId, path);
+              const name = path.slice(path.lastIndexOf("/") + 1);
+              row.querySelector(".lib-tree-label").textContent =
+                libraryFileLabel(meta.title, name);
+              const status = row.querySelector(".lib-status");
+              if (!status) return; // Recent rows carry the title only.
+              status.textContent = meta.status;
+              row.querySelector(".lib-file-name > span").textContent =
+                meta.title ? shortenFileName(name) : "";
+            };
+
             for (;;) {
-              const pending = Array.from(
+              const allRows = Array.from(
                 els.libraryBody.querySelectorAll('[data-kind="file"]'),
-              )
+              );
+              const pending = allRows
                 .filter(function (row) {
                   const meta = libraryFileMeta.get(
                     libraryKey(row.dataset.folderId, row.dataset.path),
@@ -23480,10 +23604,13 @@ Return JSON only.`;
                 })
                 .slice(0, 24);
               if (!pending.length) break;
+              const batchKeys = new Set();
               await Promise.all(
                 pending.map(async function (row) {
                   const folderId = row.dataset.folderId;
                   const path = row.dataset.path;
+                  const key = libraryKey(folderId, path);
+                  batchKeys.add(key);
                   const folder = getLibraryFolderById(folderId);
                   let meta = { title: "", status: "" };
                   try {
@@ -23496,26 +23623,27 @@ Return JSON only.`;
                   } catch (_error) {
                     // Unreadable: the file name is the honest label.
                   }
-                  libraryFileMeta.set(libraryKey(folderId, path), meta);
+                  libraryFileMeta.set(key, meta);
                 }),
               );
+              updatedAny = true;
+              pending.forEach(applyRowMeta);
               els.libraryBody
-                .querySelectorAll('[data-kind="file"]')
+                .querySelectorAll('[data-kind="file"][data-recent]')
                 .forEach(function (row) {
-                  const path = row.dataset.path;
-                  const meta = getLibraryFileMeta(row.dataset.folderId, path);
-                  const name = path.slice(path.lastIndexOf("/") + 1);
-                  row.querySelector(".lib-tree-label").textContent =
-                    libraryFileLabel(meta.title, name);
-                  const status = row.querySelector(".lib-status");
-                  if (!status) return; // Recent rows carry the title only.
-                  status.textContent = meta.status;
-                  row.querySelector(".lib-file-name > span").textContent =
-                    meta.title ? shortenFileName(name) : "";
+                  if (
+                    batchKeys.has(
+                      libraryKey(row.dataset.folderId, row.dataset.path),
+                    )
+                  ) {
+                    applyRowMeta(row);
+                  }
                 });
-              libraryBodyHtml = buildLibraryBodyHtml();
             }
           } finally {
+            if (updatedAny) {
+              libraryBodyHtml = buildLibraryBodyHtml();
+            }
             libraryTitlesLoading = false;
           }
         }
@@ -23611,13 +23739,22 @@ Return JSON only.`;
             : "";
         }
 
+        const libraryFileCountCache =
+          typeof WeakMap === "function" ? new WeakMap() : null;
+
         function countLibraryFiles(nodes) {
-          return (nodes || []).reduce(function (sum, node) {
+          if (!Array.isArray(nodes) || !nodes.length) return 0;
+          if (libraryFileCountCache && libraryFileCountCache.has(nodes)) {
+            return libraryFileCountCache.get(nodes);
+          }
+          const total = nodes.reduce(function (sum, node) {
             return (
               sum +
               (node.type === "directory" ? countLibraryFiles(node.children) : 1)
             );
           }, 0);
+          if (libraryFileCountCache) libraryFileCountCache.set(nodes, total);
+          return total;
         }
 
         function renderLibraryDraftsSection() {
@@ -23731,9 +23868,10 @@ Return JSON only.`;
             );
           });
           if (rest.length < 3) return { shown: list, rest: [], open: true };
+          const restSet = new Set(rest);
           return {
             shown: list.filter(function (node) {
-              return rest.indexOf(node) === -1;
+              return !restSet.has(node);
             }),
             rest: rest,
             open:
@@ -24785,9 +24923,15 @@ Return JSON only.`;
           const markdown = await file.text();
           if (!isDocumentLoadCurrent(request) || getLibraryFolderById(folderId) !== folder) return false;
 
-          stopAutoRefresh();
-          els.autoRefreshToggle.checked = false;
+          if (!options.preserveAutoRefresh) {
+            stopAutoRefresh();
+            els.autoRefreshToggle.checked = false;
+          }
           detachSharedSnapshotContext();
+
+          const wasSameActiveSelection =
+            state.libraryActiveFolderId === folder.id &&
+            state.libraryActiveFilePath === path;
 
           setPrimaryFileHandle(null);
           state.untitledDraftId = "";
@@ -24800,20 +24944,34 @@ Return JSON only.`;
           state.baseHref = window.location.href;
           state.dirty = false;
           state.hasSessionDraft = false;
+          state.lastHandleMtime =
+            typeof file.lastModified === "number" ? file.lastModified : null;
+          state.lastHandleSize =
+            typeof file.size === "number" ? file.size : null;
 
           setEditorMarkdown(markdown);
           updateLibraryContextDocument(folder, path, markdown);
-          libraryFileMeta.set(
-            libraryKey(folder.id, path),
-            readLibraryFileMeta(markdown, path),
-          );
+          const metaKey = libraryKey(folder.id, path);
+          const prevMeta = libraryFileMeta.get(metaKey);
+          const nextMeta = readLibraryFileMeta(markdown, path);
+          libraryFileMeta.set(metaKey, nextMeta);
           if (options.userInitiated) rememberLibraryRecent(folder.id, path);
           const committedEpoch = state.documentEpoch;
           updateUiState();
           render("library");
-          renderLibraryDrawer();
+          if (
+            !options.preserveAutoRefresh ||
+            !wasSameActiveSelection ||
+            !prevMeta ||
+            prevMeta.title !== nextMeta.title
+          ) {
+            renderLibraryDrawer();
+          }
 
-          if (canUseLibraryStorage()) {
+          if (
+            (!options.preserveAutoRefresh || !wasSameActiveSelection) &&
+            canUseLibraryStorage()
+          ) {
             await persistLibraryMeta().catch(function (error) {
               console.warn("[library] failed to persist active file", error);
             });
@@ -25380,8 +25538,12 @@ Return JSON only.`;
           let meta;
           let folders;
           try {
-            meta = await libraryReadMetaFromDb();
-            folders = await libraryGetAllFoldersFromDb();
+            const loaded = await Promise.all([
+              libraryReadMetaFromDb(),
+              libraryGetAllFoldersFromDb(),
+            ]);
+            meta = loaded[0];
+            folders = loaded[1];
           } catch (error) {
             console.warn("[library] restore failed", error);
             setStatus("Library restore skipped • storage unavailable", {
@@ -25403,9 +25565,7 @@ Return JSON only.`;
           applyLibraryFolderOrder();
           renderLibraryDrawer();
 
-          for (const folder of state.libraryFolders) {
-            await scanLibraryFolder(folder);
-          }
+          await Promise.all(state.libraryFolders.map(scanLibraryFolder));
 
           if (
             shouldAutoRestoreLastFile({
@@ -25472,16 +25632,24 @@ Return JSON only.`;
 
         // First ATX H1 outside fenced code, as plain text.
         function getFirstHeadingTitle(markdown) {
+          const text = String(markdown || "");
+          if (getFirstHeadingTitle.lastText === text) {
+            return getFirstHeadingTitle.lastResult;
+          }
           const pattern = /^(?:(`{3,}|~{3,}).*|#[ \t]+(.+?)[ \t#]*)$/gm;
           let inFence = false;
+          let result = "";
           let match;
-          while ((match = pattern.exec(String(markdown || "")))) {
+          while ((match = pattern.exec(text))) {
             if (match[1]) inFence = !inFence;
             else if (!inFence) {
-              return match[2].replace(/[*`]/g, "").trim();
+              result = match[2].replace(/[*`]/g, "").trim();
+              break;
             }
           }
-          return "";
+          getFirstHeadingTitle.lastText = text;
+          getFirstHeadingTitle.lastResult = result;
+          return result;
         }
 
         // Editing a library file flips sourceMode to "editor" until it is
@@ -25563,7 +25731,7 @@ Return JSON only.`;
             rawName.replace(/\.(md|markdown|mdown|mkdn|txt)$/i, "");
           const isUntitled = state.sourceMode === "untitled";
           const hasFile = Boolean(stripped);
-          const hasContent = Boolean((els.editor.value || "").trim());
+          const hasContent = /\S/.test(els.editor.value || "");
 
           if (isUntitled && !derivedTitle) {
             els.brandName.textContent = rawName || "Untitled";
@@ -25620,7 +25788,7 @@ Return JSON only.`;
           if (state.sourceMode === "untitled") return true;
           return (
             state.sourceMode === "editor" &&
-            Boolean((els.editor.value || "").trim())
+            /\S/.test(els.editor.value || "")
           );
         }
 
@@ -25688,12 +25856,28 @@ Return JSON only.`;
           if (hadFocus) els.brandName.focus();
         }
 
+        let uiStateRaf = 0;
+        let lastUiHasContent = null;
+
+        function scheduleUiStateUpdate() {
+          if (uiStateRaf) return;
+          uiStateRaf = window.requestAnimationFrame(function () {
+            uiStateRaf = 0;
+            updateUiState();
+          });
+        }
+
         function updateUiState() {
+          if (uiStateRaf) {
+            window.cancelAnimationFrame(uiStateRaf);
+            uiStateRaf = 0;
+          }
           const refreshState = getReaderRefreshState();
           const saveState = getReaderSaveState();
           const authoringState = getReaderAuthoringState();
           const editModeActive = isEditModeActive();
-          const hasContent = Boolean((els.editor.value || "").trim());
+          const hasContent = /\S/.test(els.editor.value || "");
+          lastUiHasContent = hasContent;
           const canOpenMindmap = hasContent;
           document.body.classList.toggle("is-html-document", isHtmlDocument());
           updateBrandDisplay();
@@ -25831,8 +26015,11 @@ Return JSON only.`;
           });
         }
 
-        function wrapTables() {
-          els.preview.querySelectorAll("table").forEach(function (table) {
+        function wrapTables(blocks) {
+          const tables = blocks
+            ? findInBlocks(blocks, "table")
+            : els.preview.querySelectorAll("table");
+          tables.forEach(function (table) {
             const parent = table.parentElement;
             if (parent && parent.classList.contains("table-wrap")) return;
             if (table.classList.contains("csv-sheet")) return;
@@ -26505,8 +26692,9 @@ Return JSON only.`;
         }
 
         function validateBeautifulMermaidSvg(svgText) {
+          const trimmed = String(svgText || "").trim();
           const template = document.createElement("template");
-          template.innerHTML = String(svgText || "").trim();
+          template.innerHTML = trimmed;
 
           if (template.content.children.length !== 1) {
             throw new Error("Beautiful Mermaid returned unexpected markup.");
@@ -26547,19 +26735,25 @@ Return JSON only.`;
             }
           }
 
+          let mutatedStyles = false;
           svg.querySelectorAll("style").forEach(function (style) {
-            style.textContent = String(style.textContent || "")
-              .split(/\r?\n/)
-              .filter(function (line) {
-                return !/^\s*@import\b/i.test(line);
-              })
-              .join("\n");
+            const rawCss = String(style.textContent || "");
+            if (/@import\b/i.test(rawCss)) {
+              style.textContent = rawCss
+                .split(/\r?\n/)
+                .filter(function (line) {
+                  return !/^\s*@import\b/i.test(line);
+                })
+                .join("\n");
+              mutatedStyles = true;
+            }
             if (/(?:javascript:|@import)/i.test(style.textContent || "")) {
               throw new Error("Beautiful Mermaid returned unsafe styles.");
             }
           });
 
-          return svg.outerHTML;
+          validateBeautifulMermaidSvg.lastSvgElement = svg;
+          return mutatedStyles ? svg.outerHTML : trimmed;
         }
 
         async function renderBeautifulMermaidSource(source) {
@@ -26568,9 +26762,13 @@ Return JSON only.`;
             prepareBeautifulMermaidSource(source, api),
             getBeautifulMermaidRenderOptions(),
           );
+          const validated = validateBeautifulMermaidSvg(svg);
+          const svgElement = validateBeautifulMermaidSvg.lastSvgElement || null;
+          validateBeautifulMermaidSvg.lastSvgElement = null;
           return {
             renderer: BEAUTIFUL_MERMAID_RENDERER_NAME,
-            svg: validateBeautifulMermaidSvg(svg),
+            svg: validated,
+            svgElement: svgElement,
           };
         }
 
@@ -26627,7 +26825,11 @@ Return JSON only.`;
           block.host.classList.remove("is-loading", "is-error");
           block.host.dataset.mermaidRenderer = rendererName;
           delete block.host.dataset.mermaidStale;
-          block.host.innerHTML = rendered.svg;
+          if (rendered.svgElement) {
+            block.host.replaceChildren(rendered.svgElement);
+          } else {
+            block.host.innerHTML = rendered.svg;
+          }
 
           const svg = block.host.querySelector("svg");
           if (svg) {
@@ -26848,6 +27050,15 @@ Return JSON only.`;
         // table gets and the host a diagram becomes.
         function copySourceOffsets(from, to) {
           if (from.nodeType !== Node.ELEMENT_NODE) return;
+          if (!from.childElementCount && !to.childElementCount) {
+            if (
+              to.nodeType === Node.ELEMENT_NODE &&
+              from.hasAttribute("data-source-start")
+            ) {
+              copySourceAttributes(from, to);
+            }
+            return;
+          }
           const source = findInBlocks([from], "[data-source-start]");
           const target = findInBlocks([to], "[data-source-start]");
           if (source.length !== target.length) return;
@@ -27100,10 +27311,11 @@ Return JSON only.`;
           return state.hljsPromise;
         }
 
-        function applyHighlightJs(generation) {
-          var blocks = els.preview.querySelectorAll(
-            'pre > code[class*="language-"]:not([data-highlighted])',
-          );
+        function applyHighlightJs(generation, scopeBlocks) {
+          var selector = 'pre > code[class*="language-"]:not([data-highlighted])';
+          var blocks = scopeBlocks
+            ? findInBlocks(scopeBlocks, selector)
+            : els.preview.querySelectorAll(selector);
           if (!blocks.length) return;
 
           getHighlightApi()
@@ -27166,38 +27378,51 @@ Return JSON only.`;
         const MATH_IN_TEXT =
           /\$\$([\s\S]+?)\$\$|\$([^\s$](?:[^$]*[^\s$])?)\$/;
 
-        function renderKatexInPreview(generation) {
+        function renderKatexInPreview(generation, scopeBlocks) {
+          var roots = scopeBlocks
+            ? Array.from(scopeBlocks).filter(function (node) {
+                return (
+                  node &&
+                  node.nodeType === Node.ELEMENT_NODE &&
+                  !node.matches("pre, code, .mermaid-block, .katex") &&
+                  /\$/.test(node.textContent)
+                );
+              })
+            : [els.preview];
+          if (!roots.length) return;
+
           getKatexApi()
             .then(function (katex) {
               if (generation !== state.previewRenderGeneration) return;
 
-              var walker = document.createTreeWalker(
-                els.preview,
-                NodeFilter.SHOW_TEXT,
-                {
-                  acceptNode: function (node) {
-                    var parent = node.parentElement;
-                    if (!parent) return NodeFilter.FILTER_REJECT;
-                    var tag = parent.tagName;
-                    if (
-                      tag === "CODE" ||
-                      tag === "PRE" ||
-                      tag === "SCRIPT" ||
-                      tag === "STYLE" ||
-                      tag === "TEXTAREA"
-                    )
-                      return NodeFilter.FILTER_REJECT;
-                    if (parent.closest("pre, code, .mermaid-block, .katex"))
-                      return NodeFilter.FILTER_REJECT;
-                    if (/\$/.test(node.textContent))
-                      return NodeFilter.FILTER_ACCEPT;
-                    return NodeFilter.FILTER_REJECT;
-                  },
-                },
-              );
-
               var textNodes = [];
-              while (walker.nextNode()) textNodes.push(walker.currentNode);
+              roots.forEach(function (root) {
+                var walker = document.createTreeWalker(
+                  root,
+                  NodeFilter.SHOW_TEXT,
+                  {
+                    acceptNode: function (node) {
+                      var parent = node.parentElement;
+                      if (!parent) return NodeFilter.FILTER_REJECT;
+                      var tag = parent.tagName;
+                      if (
+                        tag === "CODE" ||
+                        tag === "PRE" ||
+                        tag === "SCRIPT" ||
+                        tag === "STYLE" ||
+                        tag === "TEXTAREA"
+                      )
+                        return NodeFilter.FILTER_REJECT;
+                      if (parent.closest("pre, code, .mermaid-block, .katex"))
+                        return NodeFilter.FILTER_REJECT;
+                      if (/\$/.test(node.textContent))
+                        return NodeFilter.FILTER_ACCEPT;
+                      return NodeFilter.FILTER_REJECT;
+                    },
+                  },
+                );
+                while (walker.nextNode()) textNodes.push(walker.currentNode);
+              });
 
               textNodes.forEach(function (textNode) {
                 var text = textNode.textContent;
@@ -27487,10 +27712,10 @@ Return JSON only.`;
           return tokens;
         }
 
-        function renderKatexPlaceholders(generation) {
-          var placeholders = els.preview.querySelectorAll(
-            "[data-katex-display]",
-          );
+        function renderKatexPlaceholders(generation, scopeBlocks) {
+          var placeholders = scopeBlocks
+            ? findInBlocks(scopeBlocks, "[data-katex-display]")
+            : els.preview.querySelectorAll("[data-katex-display]");
           if (!placeholders.length) return;
 
           getKatexApi()
@@ -28175,7 +28400,10 @@ Return JSON only.`;
               } else if (baseline) {
                 // A selection can outlive the patch; its offsets cannot.
                 clearSelectionController();
-                const patch = patchPreview(baseline, next, hasLatex(markdown));
+                syncCurrentHighlights();
+                const needsFreshMath =
+                  hasLatex(markdown) && state.currentHighlights.length > 0;
+                const patch = patchPreview(baseline, next, needsFreshMath);
                 keptMedia = patch.media;
                 fresh = patch.added;
               } else if (next) {
@@ -28197,12 +28425,13 @@ Return JSON only.`;
               els.preview.dataset.documentLabel =
                 state.currentName || "current document";
               // Hydrate first: restorePreviewImages reuses loaded <img>s by src.
+              state.pendingHydrateBlocks = baseline ? fresh : null;
               hydrateLibraryImages(els.preview);
               if (keptMedia) restorePreviewImages(keptMedia.images, fresh);
               // Before tables are wrapped, while `fresh` is still top level.
               decorateLinks(fresh);
               decorateCodeBlocks(fresh);
-              wrapTables();
+              wrapTables(baseline ? fresh : null);
               applyHighlightsToPreview();
             };
             // A patch leaves the scroll position alone; reading and restoring
@@ -28222,10 +28451,14 @@ Return JSON only.`;
               if (hasMermaidBlocks(markdown)) {
                 renderMermaidBlocks(generation, keptMedia && keptMedia.diagrams);
               }
-              applyHighlightJs(generation);
+              applyHighlightJs(
+                generation,
+                baseline && window.hljs ? fresh : null,
+              );
               if (hasLatex(markdown)) {
-                renderKatexPlaceholders(generation);
-                renderKatexInPreview(generation);
+                const katexScope = baseline && window.katex ? fresh : null;
+                renderKatexPlaceholders(generation, katexScope);
+                renderKatexInPreview(generation, katexScope);
               }
             }
 
@@ -28354,9 +28587,11 @@ Return JSON only.`;
           const file = await handle.getFile();
           const markdown = await file.text();
           if (!isDocumentLoadCurrent(request)) return false;
-          clearActiveLibrarySelection({ persist: true, renderDrawer: true }).catch(function (error) {
-            console.warn("[library] selection cleanup failed", error);
-          });
+          if (state.libraryActiveFolderId || state.libraryActiveFilePath) {
+            clearActiveLibrarySelection({ persist: true, renderDrawer: true }).catch(function (error) {
+              console.warn("[library] selection cleanup failed", error);
+            });
+          }
           detachSharedSnapshotContext();
 
           state.untitledDraftId = "";
@@ -28365,6 +28600,10 @@ Return JSON only.`;
           state.baseHref = window.location.href;
           state.dirty = false;
           state.hasSessionDraft = false;
+          state.lastHandleMtime =
+            typeof file.lastModified === "number" ? file.lastModified : null;
+          state.lastHandleSize =
+            typeof file.size === "number" ? file.size : null;
           setEditorMarkdown(markdown);
           updateUiState();
 
@@ -28423,6 +28662,17 @@ Return JSON only.`;
           state.autoRefreshTimer = window.setTimeout(runAutoRefreshTick, 1500);
         }
 
+        function isUnchangedHandleSnapshot(file) {
+          return (
+            !state.dirty &&
+            typeof file.lastModified === "number" &&
+            state.lastHandleMtime !== null &&
+            file.lastModified === state.lastHandleMtime &&
+            (typeof file.size !== "number" ||
+              file.size === state.lastHandleSize)
+          );
+        }
+
         async function runAutoRefreshTick() {
           if (!els.autoRefreshToggle.checked) {
             stopAutoRefresh();
@@ -28437,21 +28687,35 @@ Return JSON only.`;
           try {
             const refreshState = getReaderRefreshState();
             if (refreshState.reloadAction === "file-handle") {
-              await loadFromHandle(true);
+              if (state.fileHandle) {
+                const probe = await state.fileHandle.getFile();
+                if (!isUnchangedHandleSnapshot(probe)) {
+                  await loadFromHandle(true);
+                }
+              }
             } else if (
               refreshState.reloadAction === "library-persistent" &&
               state.libraryActiveFolderId &&
               state.libraryActiveFilePath
             ) {
-              await loadFromLibrarySelection(
-                state.libraryActiveFolderId,
-                state.libraryActiveFilePath,
-                {
-                  closeDrawerOnMobile: false,
-                  quiet: true,
-                  userInitiated: false,
-                },
-              );
+              let unchanged = false;
+              const liveHandle = state.libraryCurrentFileHandle;
+              if (liveHandle && typeof liveHandle.getFile === "function") {
+                const probe = await liveHandle.getFile();
+                unchanged = isUnchangedHandleSnapshot(probe);
+              }
+              if (!unchanged) {
+                await loadFromLibrarySelection(
+                  state.libraryActiveFolderId,
+                  state.libraryActiveFilePath,
+                  {
+                    closeDrawerOnMobile: false,
+                    quiet: true,
+                    userInitiated: false,
+                    preserveAutoRefresh: true,
+                  },
+                );
+              }
             } else {
               stopAutoRefresh();
               els.autoRefreshToggle.checked = false;
@@ -28751,10 +29015,16 @@ Return JSON only.`;
         }
 
         els.editor.addEventListener("input", function () {
+          const wasDirty = state.dirty;
           markEditorContentChanged();
           syncEditorSelectionState();
           scheduleRender();
-          updateUiState();
+          const hasContent = /\S/.test(els.editor.value || "");
+          if (wasDirty !== state.dirty || lastUiHasContent !== hasContent) {
+            updateUiState();
+          } else {
+            scheduleUiStateUpdate();
+          }
         });
 
         function applyEditorMarkdownEdit(edit) {
@@ -29026,12 +29296,17 @@ Return JSON only.`;
         // Focus writing: Edit with the chrome hidden and the caret line held
         // near the middle of the screen (typewriter scrolling).
         let focusHintTimer = 0;
+        let keepCaretSteadyRaf = 0;
 
         function isFocusWriting() {
           return document.body.classList.contains("focus-writing");
         }
 
         function keepCaretSteady() {
+          if (keepCaretSteadyRaf) {
+            window.cancelAnimationFrame(keepCaretSteadyRaf);
+            keepCaretSteadyRaf = 0;
+          }
           if (!isFocusWriting()) return;
           const actions = window.MarkVEditorMarkdownActions;
           if (!actions) return;
@@ -29043,11 +29318,23 @@ Return JSON only.`;
           );
         }
 
+        function scheduleKeepCaretSteady() {
+          if (!isFocusWriting() || keepCaretSteadyRaf) return;
+          keepCaretSteadyRaf = window.requestAnimationFrame(function () {
+            keepCaretSteadyRaf = 0;
+            keepCaretSteady();
+          });
+        }
+
         function setFocusWriting(on) {
           if (Boolean(on) === isFocusWriting()) return;
           const hint = document.getElementById("focusHint");
           window.clearTimeout(focusHintTimer);
           if (!on) {
+            if (keepCaretSteadyRaf) {
+              window.cancelAnimationFrame(keepCaretSteadyRaf);
+              keepCaretSteadyRaf = 0;
+            }
             document.body.classList.remove("focus-writing");
             if (hint) hint.classList.remove("is-visible");
             return;
@@ -29068,9 +29355,9 @@ Return JSON only.`;
           setFocusWriting(!isFocusWriting());
         };
 
-        els.editor.addEventListener("input", keepCaretSteady);
+        els.editor.addEventListener("input", scheduleKeepCaretSteady);
         els.editor.addEventListener("keyup", function (event) {
-          if (/^(Arrow|Page|Home|End)/.test(event.key)) keepCaretSteady();
+          if (/^(Arrow|Page|Home|End)/.test(event.key)) scheduleKeepCaretSteady();
         });
 
         // Find and replace: an on-demand bar over the editor (Edit, Split).
@@ -29219,9 +29506,18 @@ Return JSON only.`;
         (function wireFindBar() {
           const bar = findBarEl("findBar");
           if (!bar) return;
+          let findInputTimer = 0;
           findBarEl("findInput").addEventListener("input", function () {
             findState.note = "";
-            refreshFindMatches();
+            window.clearTimeout(findInputTimer);
+            if (els.editor.value.length > 50000) {
+              findInputTimer = window.setTimeout(function () {
+                findInputTimer = 0;
+                refreshFindMatches();
+              }, 80);
+            } else {
+              refreshFindMatches();
+            }
           });
           ["findCaseBtn", "findRegexBtn"].forEach(function (id) {
             findBarEl(id).addEventListener("click", function () {
@@ -30768,114 +31064,166 @@ Return JSON only.`;
           );
         }
 
-        function createTextareaMeasurementMirror(textarea) {
-          var mirror = document.createElement("div");
+        var sharedTextareaMirror = null;
+        var sharedTextareaMarker = null;
+        var TEXTAREA_MIRROR_PROPERTIES = [
+          "boxSizing",
+          "borderTopWidth",
+          "borderRightWidth",
+          "borderBottomWidth",
+          "borderLeftWidth",
+          "paddingTop",
+          "paddingRight",
+          "paddingBottom",
+          "paddingLeft",
+          "fontStyle",
+          "fontVariant",
+          "fontWeight",
+          "fontStretch",
+          "fontSize",
+          "fontFamily",
+          "fontFeatureSettings",
+          "fontVariationSettings",
+          "lineHeight",
+          "letterSpacing",
+          "tabSize",
+          "textIndent",
+          "textTransform",
+          "textRendering",
+        ];
+
+        function syncTextareaMeasurementMirror(textarea) {
+          if (!sharedTextareaMirror) {
+            sharedTextareaMirror = document.createElement("div");
+            sharedTextareaMirror.setAttribute("aria-hidden", "true");
+            sharedTextareaMirror.style.position = "absolute";
+            sharedTextareaMirror.style.visibility = "hidden";
+            sharedTextareaMirror.style.pointerEvents = "none";
+            sharedTextareaMirror.style.left = "-99999px";
+            sharedTextareaMirror.style.top = "0";
+            sharedTextareaMirror.style.whiteSpace = "pre-wrap";
+            sharedTextareaMirror.style.overflowWrap = "break-word";
+            sharedTextareaMirror.style.wordWrap = "break-word";
+            sharedTextareaMarker = document.createElement("span");
+          }
+          if (!sharedTextareaMirror.isConnected) {
+            document.body.appendChild(sharedTextareaMirror);
+          }
           var computed = window.getComputedStyle(textarea);
-          var properties = [
-            "boxSizing",
-            "borderTopWidth",
-            "borderRightWidth",
-            "borderBottomWidth",
-            "borderLeftWidth",
-            "paddingTop",
-            "paddingRight",
-            "paddingBottom",
-            "paddingLeft",
-            "fontStyle",
-            "fontVariant",
-            "fontWeight",
-            "fontStretch",
-            "fontSize",
-            "fontFamily",
-            "fontFeatureSettings",
-            "fontVariationSettings",
-            "lineHeight",
-            "letterSpacing",
-            "tabSize",
-            "textIndent",
-            "textTransform",
-            "textRendering",
-          ];
-
-          mirror.setAttribute("aria-hidden", "true");
-          mirror.style.position = "absolute";
-          mirror.style.visibility = "hidden";
-          mirror.style.pointerEvents = "none";
-          mirror.style.left = "-99999px";
-          mirror.style.top = "0";
-          mirror.style.whiteSpace = "pre-wrap";
-          mirror.style.overflowWrap = "break-word";
-          mirror.style.wordWrap = "break-word";
-          mirror.style.width = textarea.clientWidth + "px";
-
-          properties.forEach(function (property) {
-            mirror.style[property] = computed[property];
-          });
-
-          return mirror;
+          sharedTextareaMirror.style.width = textarea.clientWidth + "px";
+          for (var i = 0; i < TEXTAREA_MIRROR_PROPERTIES.length; i++) {
+            var property = TEXTAREA_MIRROR_PROPERTIES[i];
+            sharedTextareaMirror.style[property] = computed[property];
+          }
+          return sharedTextareaMirror;
         }
 
         function measureTextareaCaretTop(textarea, position) {
           var clampedPosition = clampNumber(position, 0, textarea.value.length);
-          var mirror = createTextareaMeasurementMirror(textarea);
-          var before = textarea.value.slice(0, clampedPosition);
-          var after = textarea.value.slice(clampedPosition);
-          var marker = document.createElement("span");
+          var mirror = syncTextareaMeasurementMirror(textarea);
+          var marker = sharedTextareaMarker;
 
-          marker.textContent = after || "\u200b";
-          mirror.textContent = before;
+          marker.textContent = "\u200b";
+          mirror.textContent = textarea.value.slice(0, clampedPosition);
           mirror.appendChild(marker);
-          document.body.appendChild(mirror);
 
           var top = marker.offsetTop;
-          mirror.remove();
+          mirror.textContent = "";
           return top;
         }
 
         function getEditorViewportSourceOffset() {
           var editor = els.editor;
-          var valueLength = editor.value.length;
+          var value = editor.value;
+          var valueLength = value.length;
           if (!valueLength || editor.clientHeight <= 0) {
             return state.editorSelection || 0;
           }
 
           var targetY = editor.scrollTop + editor.clientHeight / 2;
-          var cache = Object.create(null);
+          var mirror = syncTextareaMeasurementMirror(editor);
+          var lines = value.split("\n");
+          var lineSpans = new Array(lines.length);
+          var lineOffsets = new Array(lines.length);
+          var fragment = document.createDocumentFragment();
+          var runningOffset = 0;
 
-          function topFor(position) {
-            var clampedPosition = clampNumber(position, 0, valueLength);
-            if (cache[clampedPosition] == null) {
-              cache[clampedPosition] = measureTextareaCaretTop(
-                editor,
-                clampedPosition,
-              );
-            }
-            return cache[clampedPosition];
+          for (var i = 0; i < lines.length; i++) {
+            lineOffsets[i] = runningOffset;
+            var lineText = lines[i];
+            var span = document.createElement("span");
+            var isLast = i === lines.length - 1;
+            span.textContent = isLast ? lineText || "\u200b" : lineText + "\n";
+            lineSpans[i] = span;
+            fragment.appendChild(span);
+            runningOffset += lineText.length + (isLast ? 0 : 1);
           }
 
+          mirror.textContent = "";
+          mirror.appendChild(fragment);
+
+          // Single layout pass across all line spans via binary search.
           var low = 0;
-          var high = valueLength;
+          var high = lines.length - 1;
           while (low < high) {
-            var mid = Math.floor((low + high) / 2);
-            if (topFor(mid) < targetY) {
-              low = mid + 1;
+            var mid = (low + high + 1) >> 1;
+            if (lineSpans[mid].offsetTop <= targetY) {
+              low = mid;
             } else {
-              high = mid;
+              high = mid - 1;
             }
           }
 
-          var candidates = [low, Math.max(0, low - 1)];
-          var bestOffset = candidates[0];
-          var bestDistance = Infinity;
+          var lineIndex = low;
+          var lineStart = lineOffsets[lineIndex];
+          var lineText = lines[lineIndex];
+          var lineTop = lineSpans[lineIndex].offsetTop;
+          var nextLineTop =
+            lineIndex + 1 < lines.length
+              ? lineSpans[lineIndex + 1].offsetTop
+              : lineTop + lineSpans[lineIndex].offsetHeight;
 
-          candidates.forEach(function (candidate) {
-            var distance = Math.abs(topFor(candidate) - targetY);
-            if (distance < bestDistance) {
-              bestDistance = distance;
-              bestOffset = candidate;
+          if (lineText.length <= 80 || nextLineTop - lineTop <= 36) {
+            mirror.textContent = "";
+            if (
+              lineIndex + 1 < lines.length &&
+              Math.abs(nextLineTop - targetY) < Math.abs(lineTop - targetY)
+            ) {
+              return lineOffsets[lineIndex + 1];
             }
-          });
+            return lineStart;
+          }
 
+          // Long wrapped paragraph: refine within this single line in 1 tiny pass.
+          var prefix = value.slice(0, lineStart);
+          var step = Math.max(16, Math.ceil(lineText.length / 24));
+          var chunkSpans = [];
+          var chunkOffsets = [];
+          var refineFrag = document.createDocumentFragment();
+          if (prefix) {
+            refineFrag.appendChild(document.createTextNode(prefix));
+          }
+          for (var pos = 0; pos < lineText.length; pos += step) {
+            var slice = lineText.slice(pos, pos + step);
+            var cSpan = document.createElement("span");
+            cSpan.textContent = slice;
+            chunkSpans.push(cSpan);
+            chunkOffsets.push(lineStart + pos);
+            refineFrag.appendChild(cSpan);
+          }
+          mirror.textContent = "";
+          mirror.appendChild(refineFrag);
+
+          var bestOffset = lineStart;
+          var bestDist = Infinity;
+          for (var c = 0; c < chunkSpans.length; c++) {
+            var dist = Math.abs(chunkSpans[c].offsetTop - targetY);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestOffset = chunkOffsets[c];
+            }
+          }
+          mirror.textContent = "";
           return bestOffset;
         }
 
@@ -31044,21 +31392,25 @@ Return JSON only.`;
           });
 
           // One mirror, one layout: every anchor's line measured at once.
-          const mirror = createTextareaMeasurementMirror(editor);
+          const mirror = syncTextareaMeasurementMirror(editor);
           const text = editor.value;
+          const frag = document.createDocumentFragment();
           let last = 0;
           const markers = anchors.map(function (anchor) {
             const offset = clampNumber(anchor.offset, last, text.length);
-            mirror.appendChild(
-              document.createTextNode(text.slice(last, offset)),
-            );
+            if (offset > last) {
+              frag.appendChild(
+                document.createTextNode(text.slice(last, offset)),
+              );
+            }
             last = offset;
             const marker = document.createElement("span");
-            mirror.appendChild(marker);
+            marker.textContent = "\u200b";
+            frag.appendChild(marker);
             return marker;
           });
-          mirror.appendChild(document.createTextNode(text.slice(last) + "​"));
-          document.body.appendChild(mirror);
+          mirror.textContent = "";
+          mirror.appendChild(frag);
           const lead = 24;
           const pairs = anchors.map(function (anchor, index) {
             return {
@@ -31066,7 +31418,7 @@ Return JSON only.`;
               preview: anchor.top - lead,
             };
           });
-          mirror.remove();
+          mirror.textContent = "";
 
           splitScrollMap = buildSplitScrollMap(
             pairs,
@@ -31196,6 +31548,7 @@ Return JSON only.`;
           const splitResize = new ResizeObserver(function () {
             splitScrollMap = null;
             expectSplitLayout();
+            if (splitHandle.dataset.dragging) return;
             // A pending settle measures afresh anyway.
             if (!splitSettleTimer) scheduleSplitSync();
           });
@@ -31203,27 +31556,68 @@ Return JSON only.`;
           splitResize.observe(els.preview);
         }
 
+        let splitDragRaf = 0;
+        let splitDragBox = null;
+        let splitHandleTop = null;
+        let pendingSplitClientX = 0;
+        let pendingSplitClientY = 0;
+
+        splitHandle.addEventListener("pointerenter", function () {
+          splitHandleTop = splitHandle.getBoundingClientRect().top;
+        });
         splitHandle.addEventListener("pointermove", function (event) {
-          const rect = splitHandle.getBoundingClientRect();
-          splitHandle.style.setProperty(
-            "--handle-y",
-            event.clientY - rect.top + "px",
-          );
-          if (!splitHandle.hasPointerCapture(event.pointerId)) return;
-          const box = mainEl.getBoundingClientRect();
-          setSplitRatio(((event.clientX - box.left) / box.width) * 100, false);
+          pendingSplitClientX = event.clientX;
+          pendingSplitClientY = event.clientY;
+          const dragging = splitHandle.hasPointerCapture(event.pointerId);
+          if (!dragging) {
+            if (splitHandleTop === null) {
+              splitHandleTop = splitHandle.getBoundingClientRect().top;
+            }
+            splitHandle.style.setProperty(
+              "--handle-y",
+              event.clientY - splitHandleTop + "px",
+            );
+            return;
+          }
+          if (splitDragRaf) return;
+          splitDragRaf = window.requestAnimationFrame(function () {
+            splitDragRaf = 0;
+            const box = splitDragBox || mainEl.getBoundingClientRect();
+            const top =
+              splitHandleTop !== null
+                ? splitHandleTop
+                : splitHandle.getBoundingClientRect().top;
+            splitHandle.style.setProperty(
+              "--handle-y",
+              pendingSplitClientY - top + "px",
+            );
+            setSplitRatio(
+              ((pendingSplitClientX - box.left) / box.width) * 100,
+              false,
+            );
+          });
         });
         splitHandle.addEventListener("pointerdown", function (event) {
           if (event.button !== 0 || splitHandle.dataset.dragging) return;
           event.preventDefault();
+          splitDragBox = mainEl.getBoundingClientRect();
+          splitHandleTop = splitHandle.getBoundingClientRect().top;
           splitHandle.dataset.dragging = "true";
           splitHandle.setPointerCapture(event.pointerId);
           document.body.classList.add("split-resizing");
         });
         splitHandle.addEventListener("lostpointercapture", function () {
+          if (splitDragRaf) {
+            window.cancelAnimationFrame(splitDragRaf);
+            splitDragRaf = 0;
+          }
+          splitDragBox = null;
+          splitHandleTop = null;
           delete splitHandle.dataset.dragging;
           document.body.classList.remove("split-resizing");
           setSplitRatio(parseFloat(mainEl.style.getPropertyValue("--split")) || 50, true);
+          splitScrollMap = null;
+          scheduleSplitSync();
         });
         splitHandle.addEventListener("dblclick", function () {
           setSplitRatio(50, true);
@@ -31437,6 +31831,7 @@ Return JSON only.`;
         document.addEventListener(
           "markv:request-highlight-refresh",
           function () {
+            state.highlightDocKey = "";
             applyHighlightsToPreview();
           },
         );
@@ -31611,11 +32006,31 @@ Return JSON only.`;
             window.requestAnimationFrame(setupScrollTopButton);
           }
 
+          let cachedBreadcrumbHeadings = null;
+          let lastBreadcrumbActive = null;
+
+          function getCachedBreadcrumbHeadings() {
+            if (!cachedBreadcrumbHeadings) {
+              cachedBreadcrumbHeadings = Array.from(
+                previewRoot.querySelectorAll(".markdown-body :is(h1, h2, h3)"),
+              );
+            }
+            return cachedBreadcrumbHeadings;
+          }
+
           function renderBreadcrumb(headings, activeHeading) {
             if (!activeHeading) {
+              lastBreadcrumbActive = null;
               breadcrumb.classList.remove("is-visible");
               return;
             }
+            if (
+              activeHeading === lastBreadcrumbActive &&
+              breadcrumb.classList.contains("is-visible")
+            ) {
+              return;
+            }
+            lastBreadcrumbActive = activeHeading;
             // Walk up the heading levels: for the active H3, find the
             // nearest preceding H2 and H1. Gives a contextual trail.
             const levels = { 1: null, 2: null, 3: null };
@@ -31676,10 +32091,9 @@ Return JSON only.`;
 
               // Breadcrumb — use the same reading anchor line as the
               // right rail so both current-section cues stay in sync.
-              const headings = Array.from(
-                previewRoot.querySelectorAll(".markdown-body :is(h1, h2, h3)"),
-              );
+              const headings = getCachedBreadcrumbHeadings();
               if (!headings.length) {
+                lastBreadcrumbActive = null;
                 breadcrumb.classList.remove("is-visible");
                 return;
               }
@@ -31691,6 +32105,7 @@ Return JSON only.`;
               ) {
                 renderBreadcrumb(headings, active);
               } else {
+                lastBreadcrumbActive = null;
                 breadcrumb.classList.remove("is-visible");
               }
             });
@@ -31821,12 +32236,15 @@ Return JSON only.`;
           }
           addCodeChrome();
 
-          // Re-run anchor + chrome wiring when preview content changes.
-          const contentMo = new MutationObserver(function () {
+          // Re-run anchor + chrome wiring once per completed render instead of
+          // self-triggering a subtree MutationObserver on every highlight/math node.
+          document.addEventListener("markv:render-complete", function () {
+            cachedBreadcrumbHeadings = null;
+            lastBreadcrumbActive = null;
             addHeadingAnchors();
             addCodeChrome();
+            updateOnScroll();
           });
-          contentMo.observe(previewRoot, { childList: true, subtree: true });
 
           // ---------- #4 Link preview on long hover ----------
           const preview = document.createElement("div");
@@ -32207,7 +32625,7 @@ Return JSON only.`;
     </div>
 
     <!-- Global Settings Drawer -->
-    <div id="globalSettingsOverlay" class="gs-overlay" aria-hidden="true"></div>
+    <div id="globalSettingsOverlay" class="gs-overlay" aria-hidden="true" hidden></div>
     <aside
       id="globalSettingsDrawer"
       class="gs-drawer"
@@ -33357,14 +33775,21 @@ Return JSON only.`;
             });
         }
 
+        let overlayHideTimer = 0;
+
         function openDrawer(opts) {
           const options = opts || {};
+          window.clearTimeout(overlayHideTimer);
           returnFocusEl = options.returnFocusTo || openBtn;
           lastFocused =
             document.activeElement instanceof HTMLElement
               ? document.activeElement
               : null;
           pullFromLegacy();
+          if (overlay && overlay.hidden) {
+            overlay.hidden = false;
+            void overlay.offsetWidth;
+          }
           drawer.classList.add("is-open");
           overlay.classList.add("is-open");
           drawer.setAttribute("aria-hidden", "false");
@@ -33387,6 +33812,12 @@ Return JSON only.`;
           drawer.setAttribute("aria-hidden", "true");
           drawer.inert = true;
           overlay.setAttribute("aria-hidden", "true");
+          window.clearTimeout(overlayHideTimer);
+          overlayHideTimer = window.setTimeout(function () {
+            if (!overlay.classList.contains("is-open")) {
+              overlay.hidden = true;
+            }
+          }, 260);
           openBtn.setAttribute("aria-expanded", "false");
           const target = returnFocusEl || lastFocused || openBtn;
           if (target && typeof target.focus === "function") target.focus();
@@ -33827,17 +34258,33 @@ Return JSON only.`;
             pending = {
               text: "",
               frameId: 0,
+              timerId: 0,
+              lastFlushAt: 0,
             };
             pendingAssistantRenders.set(messageEl, pending);
           }
 
           pending.text = text;
-          if (pending.frameId) return;
+          if (pending.frameId || pending.timerId) return;
 
-          pending.frameId = window.requestAnimationFrame(function () {
+          const flushNow = function () {
             pending.frameId = 0;
+            pending.timerId = 0;
+            pending.lastFlushAt = performance.now();
             setAssistantMessageContent(messageEl, pending.text);
-          });
+          };
+
+          if (text.length > 1600) {
+            const elapsed = performance.now() - pending.lastFlushAt;
+            const wait = Math.max(16, 80 - elapsed);
+            pending.timerId = window.setTimeout(function () {
+              pending.timerId = 0;
+              pending.frameId = window.requestAnimationFrame(flushNow);
+            }, wait);
+            return;
+          }
+
+          pending.frameId = window.requestAnimationFrame(flushNow);
         }
 
         function flushAssistantMessageContent(messageEl, text) {
@@ -33846,10 +34293,15 @@ Return JSON only.`;
           const pending = pendingAssistantRenders.get(messageEl);
           if (pending) {
             pending.text = text;
+            if (pending.timerId) {
+              window.clearTimeout(pending.timerId);
+              pending.timerId = 0;
+            }
             if (pending.frameId) {
               window.cancelAnimationFrame(pending.frameId);
               pending.frameId = 0;
             }
+            pending.lastFlushAt = performance.now();
           }
 
           setAssistantMessageContent(messageEl, text);
@@ -34096,17 +34548,17 @@ Return JSON only.`;
             return editor.value;
           }
           const preview = document.getElementById("preview");
-          return (preview && preview.innerText) || "";
+          return (preview && (preview.textContent || preview.innerText)) || "";
         }
 
-        function getDocumentFingerprint() {
+        function getDocumentFingerprint(knownText) {
           const label = getDocumentLabel();
-          const text = getDocumentText();
+          const text = knownText === undefined ? getDocumentText() : knownText;
           return label + "::" + text.length + "::" + text.slice(0, 400);
         }
 
-        function syncHistoryWithCurrentDocument() {
-          const fingerprint = getDocumentFingerprint();
+        function syncHistoryWithCurrentDocument(knownText) {
+          const fingerprint = getDocumentFingerprint(knownText);
           if (fingerprint !== lastDocumentFingerprint) {
             chatHistory.length = 0;
             lastDocumentFingerprint = fingerprint;
@@ -34208,19 +34660,38 @@ Return JSON only.`;
             const words = tokenize(chunks[i]);
             const tf = {};
             const seen = {};
+            let maxTf = 1;
             for (const w of words) {
-              tf[w] = (tf[w] || 0) + 1;
+              const count = (tf[w] || 0) + 1;
+              tf[w] = count;
+              if (count > maxTf) maxTf = count;
               if (!seen[w]) {
                 df[w] = (df[w] || 0) + 1;
                 seen[w] = true;
               }
             }
-            // normalize tf
-            const maxTf = Math.max(...Object.values(tf), 1);
             for (const w in tf) tf[w] = tf[w] / maxTf;
             tfs.push(tf);
           }
           return { tfs, df, N };
+        }
+
+        let cachedRagState = {
+          text: null,
+          chunks: null,
+          index: null,
+        };
+
+        function getCachedRagChunks(text) {
+          if (cachedRagState.text === text && cachedRagState.chunks) {
+            return cachedRagState;
+          }
+          cachedRagState = {
+            text: text,
+            chunks: chunkText(text),
+            index: null,
+          };
+          return cachedRagState;
         }
 
         function scoreChunks(query, chunks, index) {
@@ -34262,7 +34733,7 @@ Return JSON only.`;
         function getRelevantContext(query, topK) {
           topK = topK || 4;
           const text = getDocumentText();
-          if (!text.trim()) {
+          if (!/\S/.test(text)) {
             return {
               hasDocument: false,
               context: "",
@@ -34270,7 +34741,8 @@ Return JSON only.`;
               strongestScore: 0,
             };
           }
-          const chunks = chunkText(text);
+          const rag = getCachedRagChunks(text);
+          const chunks = rag.chunks;
           if (chunks.length === 0) {
             return {
               hasDocument: false,
@@ -34288,8 +34760,10 @@ Return JSON only.`;
             };
           }
 
-          const index = buildTfIdf(chunks);
-          const ranked = scoreChunks(query, chunks, index);
+          if (!rag.index) {
+            rag.index = buildTfIdf(chunks);
+          }
+          const ranked = scoreChunks(query, chunks, rag.index);
           const top = ranked.slice(0, topK).filter(function (s) {
             return s.score > 0;
           });
@@ -35439,9 +35913,7 @@ Return JSON only.`;
           syncMirrorStyles();
           mirror.textContent = editor.value.substring(0, position);
           const span = document.createElement("span");
-          // Use remainder so the span lays out at the correct baseline even
-          // when the caret is at the very end of the content.
-          span.textContent = editor.value.substring(position) || ".";
+          span.textContent = "\u200b";
           mirror.appendChild(span);
 
           const cs = window.getComputedStyle(editor);
@@ -35455,8 +35927,62 @@ Return JSON only.`;
             eRect.left + borderLeft + span.offsetLeft - editor.scrollLeft;
           const caretY =
             eRect.top + borderTop + span.offsetTop - editor.scrollTop;
+          mirror.textContent = "";
 
           return { x: caretX, y: caretY, lineHeight: lineHeight };
+        }
+
+        function getSelectionViewportRects(start, end) {
+          syncMirrorStyles();
+          const frag = document.createDocumentFragment();
+          if (start > 0) {
+            frag.appendChild(
+              document.createTextNode(editor.value.substring(0, start)),
+            );
+          }
+          const startSpan = document.createElement("span");
+          startSpan.textContent = "\u200b";
+          frag.appendChild(startSpan);
+          if (end > start) {
+            frag.appendChild(
+              document.createTextNode(editor.value.substring(start, end)),
+            );
+          }
+          const endSpan = document.createElement("span");
+          endSpan.textContent = "\u200b";
+          frag.appendChild(endSpan);
+
+          mirror.textContent = "";
+          mirror.appendChild(frag);
+
+          const cs = window.getComputedStyle(editor);
+          const borderTop = parseFloat(cs.borderTopWidth) || 0;
+          const borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+          const lineHeight =
+            parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2 || 20;
+          const eRect = editor.getBoundingClientRect();
+
+          const startPos = {
+            x:
+              eRect.left +
+              borderLeft +
+              startSpan.offsetLeft -
+              editor.scrollLeft,
+            y:
+              eRect.top +
+              borderTop +
+              startSpan.offsetTop -
+              editor.scrollTop,
+            lineHeight: lineHeight,
+          };
+          const endPos = {
+            x:
+              eRect.left + borderLeft + endSpan.offsetLeft - editor.scrollLeft,
+            y: eRect.top + borderTop + endSpan.offsetTop - editor.scrollTop,
+            lineHeight: lineHeight,
+          };
+          mirror.textContent = "";
+          return { startPos: startPos, endPos: endPos };
         }
 
         // ---------- Visibility helpers ----------
@@ -35478,6 +36004,7 @@ Return JSON only.`;
           toolbar.classList.remove("et-link-mode");
           toolbar.classList.remove("et-arrow-up");
           pendingLinkRange = null;
+          mirror.textContent = "";
         }
 
         toolbar.addEventListener("transitionend", function (e) {
@@ -35497,8 +36024,9 @@ Return JSON only.`;
             return;
           }
 
-          const startPos = getCaretViewportRect(start);
-          const endPos = getCaretViewportRect(end);
+          const rects = getSelectionViewportRects(start, end);
+          const startPos = rects.startPos;
+          const endPos = rects.endPos;
           const sameLine =
             Math.abs(startPos.y - endPos.y) < startPos.lineHeight * 0.6;
 

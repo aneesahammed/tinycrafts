@@ -59,6 +59,10 @@
     let advancedDiagramsExpanded = false;
     let suppressedSlashStart = null;
     let repositionRaf = 0;
+    let lastEvalValue = null;
+    let lastEvalSelStart = -1;
+    let lastEvalSelEnd = -1;
+    let lastEvalEditMode = false;
 
     menu.id = MENU_ID;
     menu.className = "visual-block-menu";
@@ -104,10 +108,13 @@
       const lineHeight =
         parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2 || 20;
       const rect = editor.getBoundingClientRect();
+      const markerLeft = marker.offsetLeft;
+      const markerTop = marker.offsetTop;
+      mirror.textContent = "";
 
       return {
-        x: rect.left + borderLeft + marker.offsetLeft - editor.scrollLeft,
-        y: rect.top + borderTop + marker.offsetTop - editor.scrollTop,
+        x: rect.left + borderLeft + markerLeft - editor.scrollLeft,
+        y: rect.top + borderTop + markerTop - editor.scrollTop,
         lineHeight: lineHeight,
       };
     }
@@ -127,6 +134,7 @@
       if (opts.suppress && context) {
         suppressedSlashStart = context.start;
       }
+      mirror.textContent = "";
       menu.classList.remove("is-open");
       menu.hidden = true;
       context = null;
@@ -429,13 +437,36 @@
       });
     }
 
-    function showOrUpdateMenu() {
+    function showOrUpdateMenu(force) {
+      const editMode = isEditMode();
+      const val = editor.value;
+      const selStart = editor.selectionStart;
+      const selEnd = editor.selectionEnd;
+      if (
+        force !== true &&
+        val === lastEvalValue &&
+        selStart === lastEvalSelStart &&
+        selEnd === lastEvalSelEnd &&
+        editMode === lastEvalEditMode
+      ) {
+        return;
+      }
+      lastEvalValue = val;
+      lastEvalSelStart = selStart;
+      lastEvalSelEnd = selEnd;
+      lastEvalEditMode = editMode;
+
       const previousCommandId = getActiveCommandId();
       const previousContext = context;
       const nextState = getCurrentMenuState();
       clearSuppressionIfContextChanged(nextState.context);
 
-      if (!nextState.open || !nextState.context || shouldSuppress(nextState.context)) {
+      if (
+        !nextState.open ||
+        !nextState.context ||
+        shouldSuppress(nextState.context) ||
+        (!nextState.commands.length && nextState.context.query.length > 24)
+      ) {
         hideMenu();
         return;
       }
@@ -553,7 +584,7 @@
     function expandAdvancedDiagrams() {
       const firstAdvanced = getAdvancedDiagramCommands()[0];
       advancedDiagramsExpanded = true;
-      showOrUpdateMenu();
+      showOrUpdateMenu(true);
       if (firstAdvanced) {
         setActiveCommandId(firstAdvanced.id);
       }

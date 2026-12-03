@@ -8,20 +8,24 @@
   // Split-button last-used-format memory. Persisted across sessions so
   // the main button's default action matches the user's habit.
   const FORMAT_STORAGE_KEY = "markv-export-last-format";
+  let cachedLastFormat = null;
   function getLastFormat() {
+    if (cachedLastFormat) return cachedLastFormat;
     try {
       const v =
         window.localStorage &&
         window.localStorage.getItem(FORMAT_STORAGE_KEY);
-      return v === "md" || v === "html" ? v : "pdf";
+      cachedLastFormat = v === "md" || v === "html" ? v : "pdf";
     } catch (_error) {
-      return "pdf";
+      cachedLastFormat = "pdf";
     }
+    return cachedLastFormat;
   }
   function setLastFormat(format) {
+    cachedLastFormat = format === "md" || format === "html" ? format : "pdf";
     try {
       if (window.localStorage) {
-        window.localStorage.setItem(FORMAT_STORAGE_KEY, format);
+        window.localStorage.setItem(FORMAT_STORAGE_KEY, cachedLastFormat);
       }
     } catch (_error) {
       /* storage unavailable — non-fatal */
@@ -358,20 +362,28 @@
       syncUi();
     }
 
-    function syncUi() {
+    function ensureElements() {
+      const el = host.elements;
+      if (el && el.button && el.button.isConnected !== false) return el;
       host.elements = queryElements();
-      const disabled = host.busy || !hasMarkdown(source);
-      setElementDisabled(host.elements.button, disabled);
-      setElementDisabled(host.elements.caret, disabled);
-      setElementDisabled(host.elements.pdfButton, disabled);
-      setElementDisabled(host.elements.markdownButton, disabled);
-      setElementDisabled(host.elements.htmlButton, disabled);
+      return host.elements;
+    }
+
+    function syncUi() {
+      const el = ensureElements();
+      const hasContent = /\S/.test(getMarkdown(source));
+      const disabled = host.busy || !hasContent;
+      setElementDisabled(el.button, disabled);
+      setElementDisabled(el.caret, disabled);
+      setElementDisabled(el.pdfButton, disabled);
+      setElementDisabled(el.markdownButton, disabled);
+      setElementDisabled(el.htmlButton, disabled);
       [
-        host.elements.button,
-        host.elements.caret,
-        host.elements.pdfButton,
-        host.elements.markdownButton,
-        host.elements.htmlButton,
+        el.button,
+        el.caret,
+        el.pdfButton,
+        el.markdownButton,
+        el.htmlButton,
       ]
         .filter(Boolean)
         .forEach(function (element) {
@@ -384,23 +396,23 @@
       const fmt = getLastFormat();
       const isMd = fmt === "md";
       const formatName = isMd ? "Markdown" : fmt === "html" ? "HTML" : "PDF";
-      if (host.elements.label) {
-        host.elements.label.textContent =
+      if (el.label) {
+        el.label.textContent =
           "Export " + (isMd ? "MD" : formatName);
       }
-      if (host.elements.pdfButton) {
-        host.elements.pdfButton.classList.toggle("is-active", fmt === "pdf");
+      if (el.pdfButton) {
+        el.pdfButton.classList.toggle("is-active", fmt === "pdf");
       }
-      if (host.elements.markdownButton) {
-        host.elements.markdownButton.classList.toggle("is-active", isMd);
+      if (el.markdownButton) {
+        el.markdownButton.classList.toggle("is-active", isMd);
       }
-      if (host.elements.htmlButton) {
-        host.elements.htmlButton.classList.toggle("is-active", fmt === "html");
+      if (el.htmlButton) {
+        el.htmlButton.classList.toggle("is-active", fmt === "html");
       }
-      if (host.elements.button) {
-        host.elements.button.title = host.busy
+      if (el.button) {
+        el.button.title = host.busy
           ? "An export is already being prepared"
-          : hasMarkdown(source)
+          : hasContent
             ? "Export as " + formatName
             : "Add markdown content before exporting";
       }

@@ -807,24 +807,51 @@
     return true;
   }
 
+  const cachedSearchFields = new WeakMap();
+
+  function buildSearchField(value, weight) {
+    const norm = normalizeSearchValue(value);
+    return {
+      value: value,
+      norm: norm,
+      words: norm ? norm.split(/\s+/) : [],
+      weight: weight,
+    };
+  }
+
   function getCommandSearchFields(command) {
+    if (command && typeof command === "object") {
+      const cached = cachedSearchFields.get(command);
+      if (cached) return cached;
+    }
     const aliases = Array.isArray(command.aliases) ? command.aliases : [];
-    return [
-      { value: command.title, weight: 50 },
-      { value: aliases.join(" "), weight: 44 },
-      { value: command.category, weight: 32 },
-      { value: command.description, weight: 22 },
+    const fields = [
+      buildSearchField(command.title, 50),
+      buildSearchField(aliases.join(" "), 44),
+      buildSearchField(command.category, 32),
+      buildSearchField(command.description, 22),
     ];
+    if (command && typeof command === "object") {
+      cachedSearchFields.set(command, fields);
+    }
+    return fields;
   }
 
   function scoreField(field, token) {
-    const value = normalizeSearchValue(field.value);
+    const value =
+      field && typeof field.norm === "string"
+        ? field.norm
+        : normalizeSearchValue(field && field.value);
     if (!value) return 0;
     if (value === token) return field.weight + 36;
     if (value.startsWith(token)) return field.weight + 28;
-    if (value.split(/\s+/).some(function (part) {
-      return part.startsWith(token);
-    })) {
+    const words =
+      field && Array.isArray(field.words) ? field.words : value.split(/\s+/);
+    if (
+      words.some(function (part) {
+        return part.startsWith(token);
+      })
+    ) {
       return field.weight + 18;
     }
     if (value.includes(token)) return field.weight + 10;
@@ -832,8 +859,7 @@
     return 0;
   }
 
-  function scoreVisualBlockCommand(command, query) {
-    const tokens = tokenizeQuery(query);
+  function scoreCommandWithTokens(command, tokens) {
     if (!tokens.length) return 1;
 
     const fields = getCommandSearchFields(command);
@@ -850,17 +876,27 @@
     return total;
   }
 
+  function scoreVisualBlockCommand(command, query) {
+    return scoreCommandWithTokens(command, tokenizeQuery(query));
+  }
+
   function getCategoryRank(category) {
     const index = VISUAL_BLOCK_CATEGORY_ORDER.indexOf(category);
     return index === -1 ? VISUAL_BLOCK_CATEGORY_ORDER.length : index;
   }
 
-  function compareVisualBlockCommands(a, b, query) {
-    const hasQuery = tokenizeQuery(query).length > 0;
-    if (hasQuery) {
+  function compareVisualBlockCommands(a, b, query, precomputedScores) {
+    if (precomputedScores) {
       const scoreDelta =
-        scoreVisualBlockCommand(b, query) - scoreVisualBlockCommand(a, query);
+        (precomputedScores.get(b) || 0) - (precomputedScores.get(a) || 0);
       if (scoreDelta) return scoreDelta;
+    } else {
+      const tokens = tokenizeQuery(query);
+      if (tokens.length > 0) {
+        const scoreDelta =
+          scoreCommandWithTokens(b, tokens) - scoreCommandWithTokens(a, tokens);
+        if (scoreDelta) return scoreDelta;
+      }
     }
 
     const categoryDelta =
@@ -881,15 +917,19 @@
     const tokens = tokenizeQuery(query);
     const hasQuery = tokens.length > 0;
     const includeAdvanced = Boolean(opts.includeAdvanced);
+    const scores = hasQuery ? new Map() : null;
 
     return commands
       .filter(function (command) {
         if (!hasQuery && command.advanced && !includeAdvanced) return false;
         if (!hasQuery) return true;
-        return scoreVisualBlockCommand(command, query) > 0;
+        const score = scoreCommandWithTokens(command, tokens);
+        if (score <= 0) return false;
+        scores.set(command, score);
+        return true;
       })
       .sort(function (a, b) {
-        return compareVisualBlockCommands(a, b, query);
+        return compareVisualBlockCommands(a, b, query, scores);
       });
   }
 

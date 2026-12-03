@@ -117,31 +117,50 @@
     if (label.textContent !== text) label.textContent = text;
   }
 
+  function readVisibleRects(ids) {
+    const out = Object.create(null);
+    const needed = new Set();
+    ids.forEach((guideId) => {
+      if (guideId === "files") needed.add("libraryToggleBtn");
+      else if (guideId === "aa") {
+        needed.add("readingToggleBtn");
+        needed.add("mvMoreBtn");
+      } else if (guideId === "outline") needed.add("readerOutlineList");
+      else if (guideId === "search") {
+        needed.add("paletteShortcutHint");
+        needed.add("mvMoreBtn");
+      } else if (guideId === "chat") needed.add("chatFab");
+    });
+    needed.forEach((targetId) => {
+      out[targetId] = rect(targetId);
+    });
+    return out;
+  }
+
   // Where each guide's box goes; null hides it (no room or no target).
   const place = {
-    files() {
-      const r = rect("libraryToggleBtn");
-      return r && { x: r.left + r.width / 2 - 22 * guideScale(), y: r.bottom - 4 };
+    files(_g, rects, scale) {
+      const r = rects.libraryToggleBtn;
+      return r && { x: r.left + r.width / 2 - 22 * scale, y: r.bottom - 4 };
     },
-    aa(g) {
-      const native = rect("readingToggleBtn");
-      const r = native || rect("mvMoreBtn");
+    aa(g, rects, scale) {
+      const native = rects.readingToggleBtn;
+      const r = native || rects.mvMoreBtn;
       g.dataset.target = native ? "readingToggleBtn" : "mvMoreBtn";
       guideLabel(g, native ? "make the text yours" : "Aa is under More");
-      const scale = guideScale();
       return r && {
         x: native ? r.left - 116 * scale : r.left + r.width / 2 - 110 * scale,
         y: (native ? r.top + r.height / 2 : r.bottom + 6) - 45 * scale,
       };
     },
-    outline() {
-      const r = rect("readerOutlineList");
+    outline(_g, rects) {
+      const r = rects.readerOutlineList;
       if (!r || root.innerWidth - r.right < 160) return null;
       return { x: r.right + 2, y: r.top + 10 };
     },
-    search(g) {
-      const native = rect("paletteShortcutHint");
-      const r = native || rect("mvMoreBtn");
+    search(g, rects) {
+      const native = rects.paletteShortcutHint;
+      const r = native || rects.mvMoreBtn;
       if (!r) return null;
       g.dataset.target = native ? "paletteShortcutHint" : "mvMoreBtn";
       g.dataset.labelSide = root.innerWidth <= 1200 ? "below" : "right";
@@ -155,9 +174,9 @@
       svg.querySelectorAll("path").forEach((p) => p.setAttribute("d", loopPath(w, h)));
       return { x: r.left - 14, y: r.top - 11 };
     },
-    chat() {
-      const r = rect("chatFab");
-      return r && { x: r.left - 128 * guideScale(), y: r.top + r.height / 2 - 70 * guideScale() };
+    chat(_g, rects, scale) {
+      const r = rects.chatFab;
+      return r && { x: r.left - 128 * scale, y: r.top + r.height / 2 - 70 * scale };
     },
   };
 
@@ -282,36 +301,50 @@
     return id;
   }
 
-  function layoutGuide(g) {
-    const scale = guideScale();
-    g.style.setProperty("--wg-scale", scale);
-    if (g.dataset.guide !== "search") {
-      const svg = g.querySelector("svg");
-      svg.style.width = Number(svg.getAttribute("width")) * scale + "px";
-      svg.style.height = Number(svg.getAttribute("height")) * scale + "px";
-    }
-    const pos = place[g.dataset.guide](g);
-    if (!pos) return false;
-    g.style.transform = "translate(" + pos.x + "px," + pos.y + "px)";
-    // Keep labels inside the viewport without moving the arrow off its target.
-    const label = g.querySelector(".wg-label");
-    label.style.translate = "none";
-    const bounds = label.getBoundingClientRect();
-    const shift = bounds.left < 8 ? 8 - bounds.left :
-      bounds.right > root.innerWidth - 8 ? root.innerWidth - 8 - bounds.right : 0;
-    label.style.translate = shift + "px 0";
-    return true;
-  }
-
   function showGuides(ids) {
     if (!layer) return;
+    const scale = guideScale();
+    const rects = !hiddenPref && ids.length ? readVisibleRects(ids) : Object.create(null);
+    const activeLabels = [];
+
+    // Pass 1: batch all style/DOM writes using pre-read control rects.
     layer.querySelectorAll(".welcome-guide").forEach((g) => {
-      const want = !hiddenPref && ids.includes(g.dataset.guide) && layoutGuide(g);
+      let want = false;
+      if (!hiddenPref && ids.includes(g.dataset.guide)) {
+        g.style.setProperty("--wg-scale", scale);
+        if (g.dataset.guide !== "search") {
+          const svg = g.querySelector("svg");
+          svg.style.width = Number(svg.getAttribute("width")) * scale + "px";
+          svg.style.height = Number(svg.getAttribute("height")) * scale + "px";
+        }
+        const pos = place[g.dataset.guide](g, rects, scale);
+        if (pos) {
+          g.style.transform = "translate(" + pos.x + "px," + pos.y + "px)";
+          const label = g.querySelector(".wg-label");
+          label.style.translate = "none";
+          activeLabels.push(label);
+          want = true;
+        }
+      }
       if (want) g.classList.add("is-on");
       else if (g.classList.contains("is-on")) {
         g.classList.remove("is-on");
         g.classList.add("seen"); // later appearances skip the drawing
       }
+    });
+
+    if (!activeLabels.length) return;
+    // Pass 2: read all label bounds together, then write shifts together.
+    const shifts = activeLabels.map((label) => {
+      const bounds = label.getBoundingClientRect();
+      return bounds.left < 8
+        ? 8 - bounds.left
+        : bounds.right > root.innerWidth - 8
+          ? root.innerWidth - 8 - bounds.right
+          : 0;
+    });
+    activeLabels.forEach((label, i) => {
+      label.style.translate = shifts[i] + "px 0";
     });
   }
 

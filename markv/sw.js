@@ -1,12 +1,11 @@
-const CACHE_VERSION = "v80";
+const CACHE_VERSION = "v81";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
 
 const SHELL_ASSETS = [
-  "./",
-  "./index.html",
   "./manifest.webmanifest",
+  "./html-preview.html",
   "./assets/analytics.js",
   "./assets/library-core.js?v=22",
   "./assets/visual-blocks.js?v=16",
@@ -32,10 +31,19 @@ const SHELL_ASSETS = [
   "./assets/toolbar-mobile.js?v=3",
   "./assets/toolbar-chrome.js?v=1",
   "./assets/whats-new.js?v=1",
+  "./assets/fonts/charis-sil/charis-sil-400-latin.woff2",
+  "./assets/fonts/charis-sil/charis-sil-400-italic-latin.woff2",
+  "./assets/fonts/charis-sil/charis-sil-700-latin.woff2",
+  "./assets/fonts/charis-sil/charis-sil-700-italic-latin.woff2",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",
   "./vendor/beautiful-mermaid.min.js",
+];
+
+// Large fallback diagram & syntax/math assets warmed asynchronously after
+// activation (or cached on first demand) so SW install stays fast and lean.
+const DEFERRED_SHELL_ASSETS = [
   "./vendor/mermaid.min.js",
 ];
 
@@ -56,12 +64,51 @@ function shouldCache(response) {
   return Boolean(response && response.ok);
 }
 
+function requestCacheMode(url) {
+  return String(url || "").includes("?v=") ? "default" : "no-cache";
+}
+
 async function safeAdd(cache, url) {
   try {
-    await cache.add(new Request(url, { cache: "reload" }));
+    if (await cache.match(url)) return;
+    const response = await fetch(
+      new Request(url, { cache: requestCacheMode(url) }),
+    );
+    if (shouldCache(response)) {
+      await cache.put(url, response);
+    }
   } catch (error) {
     console.warn("[sw] precache skipped", url, error);
   }
+}
+
+async function precacheNavigationShell(cache) {
+  try {
+    const response = await fetch(
+      new Request(NAVIGATION_FALLBACK, { cache: "no-cache" }),
+    );
+    if (shouldCache(response)) {
+      await Promise.all([
+        cache.put(NAVIGATION_FALLBACK, response.clone()),
+        cache.put("./", response),
+      ]);
+    }
+  } catch (error) {
+    console.warn("[sw] navigation precache skipped", error);
+  }
+}
+
+async function warmOptionalCaches() {
+  try {
+    const shell = await caches.open(SHELL_CACHE);
+    for (const url of DEFERRED_SHELL_ASSETS) {
+      await safeAdd(shell, url);
+    }
+    const runtime = await caches.open(RUNTIME_CACHE);
+    for (const url of RUNTIME_ASSETS) {
+      await safeAdd(runtime, url);
+    }
+  } catch (_error) {}
 }
 
 async function cacheFirst(request) {
@@ -78,9 +125,26 @@ async function cacheFirst(request) {
   return response;
 }
 
-async function networkFirstNavigation(request) {
+async function networkFirstNavigation(request, event) {
   try {
-    return await fetch(request);
+    const response = await fetch(request);
+    if (shouldCache(response)) {
+      const copyForIndex = response.clone();
+      const copyForRoot = response.clone();
+      const updatePromise = caches
+        .open(SHELL_CACHE)
+        .then((cache) =>
+          Promise.all([
+            cache.put(NAVIGATION_FALLBACK, copyForIndex),
+            cache.put("./", copyForRoot),
+          ]),
+        )
+        .catch(() => undefined);
+      if (event && typeof event.waitUntil === "function") {
+        event.waitUntil(updatePromise);
+      }
+    }
+    return response;
   } catch (_error) {
     const cache = await caches.open(SHELL_CACHE);
     return (
@@ -94,10 +158,10 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const shell = await caches.open(SHELL_CACHE);
-      await Promise.all(SHELL_ASSETS.map((url) => safeAdd(shell, url)));
-
-      const runtime = await caches.open(RUNTIME_CACHE);
-      await Promise.all(RUNTIME_ASSETS.map((url) => safeAdd(runtime, url)));
+      await Promise.all([
+        precacheNavigationShell(shell),
+        ...SHELL_ASSETS.map((url) => safeAdd(shell, url)),
+      ]);
     })(),
   );
 });
@@ -114,6 +178,8 @@ self.addEventListener("activate", (event) => {
       await self.clients.claim();
     })(),
   );
+  // Warm optional heavy bundles sequentially without blocking activation.
+  warmOptionalCaches();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -123,7 +189,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstNavigation(request));
+    event.respondWith(networkFirstNavigation(request, event));
     return;
   }
 

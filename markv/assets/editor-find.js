@@ -58,37 +58,136 @@
     return 0;
   }
 
-  // Expands $1, $& and friends by re-running the pattern at the match's
-  // own position in the full text, so lookarounds see their context.
+  function expandRegexReplacement(rep, match, source) {
+    if (rep.indexOf("$") === -1) return rep;
+    const groupCount = match.length - 1;
+    const groups = match.groups;
+    let out = "";
+    let index = 0;
+    while (index < rep.length) {
+      const dollar = rep.indexOf("$", index);
+      if (dollar === -1) {
+        out += rep.slice(index);
+        break;
+      }
+      out += rep.slice(index, dollar);
+      if (dollar + 1 >= rep.length) {
+        out += "$";
+        break;
+      }
+      const next = rep[dollar + 1];
+      if (next === "$") {
+        out += "$";
+        index = dollar + 2;
+      } else if (next === "&") {
+        out += match[0];
+        index = dollar + 2;
+      } else if (next === "`") {
+        out += source.slice(0, match.index);
+        index = dollar + 2;
+      } else if (next === "'") {
+        out += source.slice(match.index + match[0].length);
+        index = dollar + 2;
+      } else if (next >= "0" && next <= "9") {
+        const twoDigits =
+          dollar + 2 < rep.length &&
+          rep[dollar + 2] >= "0" &&
+          rep[dollar + 2] <= "9"
+            ? Number(rep.slice(dollar + 1, dollar + 3))
+            : 0;
+        const oneDigit = Number(next);
+        if (twoDigits >= 1 && twoDigits <= groupCount) {
+          out += match[twoDigits] != null ? match[twoDigits] : "";
+          index = dollar + 3;
+        } else if (oneDigit >= 1 && oneDigit <= groupCount) {
+          out += match[oneDigit] != null ? match[oneDigit] : "";
+          index = dollar + 2;
+        } else {
+          out += "$" + next;
+          index = dollar + 2;
+        }
+      } else if (next === "<") {
+        const close = rep.indexOf(">", dollar + 2);
+        if (groups === undefined || close === -1) {
+          out += "$<";
+          index = dollar + 2;
+        } else {
+          const name = rep.slice(dollar + 2, close);
+          out += groups[name] != null ? groups[name] : "";
+          index = close + 1;
+        }
+      } else {
+        out += "$" + next;
+        index = dollar + 2;
+      }
+    }
+    return out;
+  }
+
+  // Expands $1, $& and friends by matching at the match's own position
+  // in the full text, so lookarounds see their context without copying source.
   function replacementFor(text, match, query, replacement, options) {
     const value = String(replacement == null ? "" : replacement);
     if (!(options && options.regex)) return value;
+    if (value.indexOf("$") === -1) return value;
     const built = buildRegExp(query, options, false);
     if (!built.re) return value;
     const source = String(text);
     const sticky = new RegExp(built.re.source, built.re.flags + "y");
     sticky.lastIndex = match.start;
-    const replaced = sticky[Symbol.replace](source, value);
-    return replaced.slice(match.start, replaced.length - (source.length - match.end));
+    const execMatch = sticky.exec(source);
+    if (!execMatch) return value;
+    return expandRegexReplacement(value, execMatch, source);
   }
 
   function replaceAllMatches(text, query, replacement, options) {
     const value = String(text || "");
-    const found = findMatches(value, query, options);
-    if (found.error || !found.matches.length) {
-      return { start: 0, end: 0, text: "", count: 0, error: found.error };
+    if (!query) {
+      return { start: 0, end: 0, text: "", count: 0, error: null };
     }
-    const matches = found.matches;
-    const start = matches[0].start;
-    const end = matches[matches.length - 1].end;
-    let out = "";
-    let cursor = start;
-    matches.forEach(function (match) {
-      out += value.slice(cursor, match.start);
-      out += replacementFor(value, match, query, replacement, options);
-      cursor = match.end;
-    });
-    return { start: start, end: end, text: out, count: matches.length, error: null };
+    const built = buildRegExp(query, options, true);
+    if (!built.re) {
+      return { start: 0, end: 0, text: "", count: 0, error: built.error };
+    }
+    const repValue = String(replacement == null ? "" : replacement);
+    const isRegex = Boolean(options && options.regex);
+    const hasDollar = isRegex && repValue.indexOf("$") !== -1;
+
+    let count = 0;
+    let firstStart = -1;
+    let lastEnd = -1;
+    const chunks = [];
+    let match;
+
+    while (count < MAX_MATCHES && (match = built.re.exec(value))) {
+      if (match[0].length === 0) {
+        built.re.lastIndex += 1;
+        continue;
+      }
+      const matchStart = match.index;
+      const matchEnd = matchStart + match[0].length;
+      if (count === 0) {
+        firstStart = matchStart;
+      } else if (matchStart > lastEnd) {
+        chunks.push(value.slice(lastEnd, matchStart));
+      }
+      chunks.push(
+        hasDollar ? expandRegexReplacement(repValue, match, value) : repValue,
+      );
+      lastEnd = matchEnd;
+      count += 1;
+    }
+
+    if (!count) {
+      return { start: 0, end: 0, text: "", count: 0, error: null };
+    }
+    return {
+      start: firstStart,
+      end: lastEnd,
+      text: chunks.join(""),
+      count: count,
+      error: null,
+    };
   }
 
   return {
