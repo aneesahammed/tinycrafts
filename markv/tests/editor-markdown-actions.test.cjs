@@ -174,3 +174,30 @@ test("buildImageAssetName never reuses a name that differs only by case", () => 
     "diagram-2.png",
   );
 });
+
+test("caret marker carries the rest of its word so it wraps like the textarea", () => {
+  assert.equal(actions.caretWordTail("one wrapping-word next", 6), "apping-word");
+  assert.equal(actions.caretWordTail("end", 3), "");
+  assert.equal(actions.caretWordTail("a \nb", 1), "");
+  assert.equal(actions.caretWordTail("x".repeat(1000), 0).length, 256);
+  // A zero-width space is a line-break opportunity; the marker must not be.
+  assert.notEqual(actions.CARET_MARKER, "​");
+  assert.equal(actions.CARET_MARKER, "⁠");
+});
+
+test("appendCaretMarker appends the marker and then the word tail", () => {
+  const appended = [];
+  const doc = {
+    createElement: (tag) => ({ tag, textContent: "" }),
+    createTextNode: (text) => ({ text }),
+  };
+  const mirror = { ownerDocument: doc, appendChild: (node) => appended.push(node) };
+  const marker = actions.appendCaretMarker(mirror, "say hello there", 6);
+  assert.equal(marker, appended[0]);
+  assert.equal(marker.textContent, "⁠");
+  assert.deepEqual(appended[1], { text: "llo" });
+
+  appended.length = 0;
+  actions.appendCaretMarker(mirror, "end", 3);
+  assert.equal(appended.length, 1, "no tail at the end of the text");
+});

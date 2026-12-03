@@ -373,7 +373,35 @@
     return Math.min(max, Math.max(0, Math.round(caretTop - clientHeight * ratio)));
   }
 
+  // Caret measurement in a mirror of a textarea: the marker must wrap with
+  // the word the caret sits in. A zero-width space is a break opportunity,
+  // so the start of a word could stay on a line the textarea wraps away
+  // from; a word joiner is not, and the rest of the word follows it.
+  const CARET_MARKER = "⁠";
+
+  function caretWordTail(text, position) {
+    const value = String(text || "");
+    const at = Math.max(0, Math.min(Number(position) || 0, value.length));
+    const match = /^\S+/.exec(value.slice(at, at + 256));
+    return match ? match[0] : "";
+  }
+
+  // Appends the marker (and the rest of its word) to a mirror whose text
+  // already ends at `position`; returns the marker to measure.
+  function appendCaretMarker(mirror, text, position) {
+    const doc = mirror.ownerDocument;
+    const marker = doc.createElement("span");
+    marker.textContent = CARET_MARKER;
+    mirror.appendChild(marker);
+    const tail = caretWordTail(text, position);
+    if (tail) mirror.appendChild(doc.createTextNode(tail));
+    return marker;
+  }
+
   return {
+    CARET_MARKER: CARET_MARKER,
+    appendCaretMarker: appendCaretMarker,
+    caretWordTail: caretWordTail,
     typewriterScrollTop: typewriterScrollTop,
     buildImageAssetName: buildImageAssetName,
     buildImageInsertEdit: buildImageInsertEdit,

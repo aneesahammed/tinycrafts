@@ -195,6 +195,7 @@ test("Live auto-refresh skips unchanged mtime/size and preserves toggle on libra
   let size = 12;
   let content = "# Initial";
   let textReads = 0;
+  let clock = 100000;
   const handle = {
     name: "live.md",
     getFile: async () => ({
@@ -226,6 +227,7 @@ test("Live auto-refresh skips unchanged mtime/size and preserves toggle on libra
     autoRefreshInFlight: false,
     lastHandleMtime: 1000,
     lastHandleSize: 12,
+    lastHandleReadAt: 100000,
   };
   const els = {
     editor: { value: "# Initial" },
@@ -270,12 +272,13 @@ test("Live auto-refresh skips unchanged mtime/size and preserves toggle on libra
       clearSelectionController() {},
       invalidateLastRenderedDocument() {},
       writeSessionMeta() {},
+      Date: { now: () => clock },
     },
     [
       between("        function markEditorContentChanged()", "        function readStorage("),
       functionSource("stopAutoRefresh"),
       functionSource("scheduleNextAutoRefresh"),
-      functionSource("isUnchangedHandleSnapshot"),
+      between("        const HANDLE_MTIME_SETTLE_MS", "        async function runAutoRefreshTick("),
       functionSource("loadFromLibrarySelection"),
       functionSource("runAutoRefreshTick"),
     ],
@@ -295,4 +298,165 @@ test("Live auto-refresh skips unchanged mtime/size and preserves toggle on libra
   assert.equal(els.editor.value, "# Updated on disk");
   assert.equal(els.autoRefreshToggle.checked, true);
   assert.equal(state.lastHandleMtime, 2000);
+  assert.equal(state.lastHandleReadAt, clock);
+});
+
+test("Live auto-refresh keeps reading a file whose mtime is too recent to trust", async () => {
+  // FAT and SMB keep modified times to ~2s: a second write inside that window
+  // can keep both mtime and size, so a snapshot taken then must not be trusted.
+  let clock = 50000;
+  let mtime = 49500;
+  let content = "# Draft A";
+  let textReads = 0;
+  const handle = {
+    name: "live.md",
+    getFile: async () => ({
+      name: "live.md",
+      lastModified: mtime,
+      size: 9,
+      text: async () => {
+        textReads += 1;
+        return content;
+      },
+    }),
+  };
+  const state = { dirty: false, fileHandle: handle, lastHandleMtime: null };
+  const ctx = runtime(
+    {
+      state,
+      Date: { now: () => clock },
+      els: { autoRefreshToggle: { checked: true } },
+      getReaderRefreshState: () => ({ reloadAction: "file-handle" }),
+      loadFromHandle: async () => {
+        const file = await handle.getFile();
+        await file.text();
+        ctx.rememberHandleSnapshot(file);
+      },
+      stopAutoRefresh() {},
+      scheduleNextAutoRefresh() {},
+      setStatus() {},
+      window: { setTimeout: () => 1, clearTimeout() {} },
+    },
+    [
+      between("        const HANDLE_MTIME_SETTLE_MS", "        async function runAutoRefreshTick("),
+      functionSource("runAutoRefreshTick"),
+    ],
+  );
+
+  await ctx.runAutoRefreshTick(); // first read, 0.5s after the write
+  assert.equal(textReads, 1);
+  content = "# Draft B"; // same second, same size: mtime unchanged
+  clock += 1500;
+  await ctx.runAutoRefreshTick();
+  assert.equal(textReads, 2, "a snapshot read within the settle window is re-read");
+
+  clock += 5000; // read again, now long after the last write
+  await ctx.runAutoRefreshTick();
+  assert.equal(textReads, 3);
+  await ctx.runAutoRefreshTick();
+  assert.equal(textReads, 3, "a settled snapshot skips the read");
+});
+
+test("library titles reach a tree row whose Recent twin was read in an earlier batch", async () => {
+  const row = (path, recent) => {
+    const parts = {
+      ".lib-tree-label": { textContent: path },
+      ".lib-file-name > span": { textContent: "" },
+    };
+    if (!recent) parts[".lib-status"] = { textContent: "" };
+    return {
+      dataset: { folderId: "f", path, ...(recent ? { recent: "" } : {}) },
+      querySelector: (selector) => parts[selector] || null,
+      label: () => parts[".lib-tree-label"].textContent,
+    };
+  };
+  const twins = ["a.md", "b.md", "c.md", "d.md", "e.md"];
+  const others = Array.from({ length: 25 }, (_, i) => "n" + i + ".md");
+  // Recent rows come first; the twins' tree rows sit past the first batch.
+  const rows = [
+    ...twins.map((p) => row(p, true)),
+    ...others.map((p) => row(p, false)),
+    ...twins.map((p) => row(p, false)),
+  ];
+  let reads = 0;
+  const handles = new Map(
+    [...twins, ...others].map((p) => [
+      p,
+      {
+        getFile: async () => ({
+          slice: () => ({
+            text: async () => {
+              reads += 1;
+              return "Title " + p;
+            },
+          }),
+        }),
+      },
+    ]),
+  );
+  const libraryFileMeta = new Map();
+  const libraryKey = (folderId, p) => folderId + "\0" + p;
+  const ctx = runtime(
+    {
+      state: { libraryIsOpen: true },
+      els: {
+        libraryBody: {
+          querySelectorAll: (selector) =>
+            selector.includes("[data-recent]")
+              ? rows.filter((r) => "recent" in r.dataset)
+              : rows,
+        },
+      },
+      libraryFileMeta,
+      libraryKey,
+      getLibraryFolderById: () => ({ fileHandlesByPath: handles }),
+      readLibraryFileMeta: (text) => ({ title: text, status: "" }),
+      getLibraryFileMeta: (folderId, p) =>
+        libraryFileMeta.get(libraryKey(folderId, p)) || { title: "", status: "" },
+      libraryFileLabel: (title, name) => title || name,
+      shortenFileName: (name) => name,
+      buildLibraryBodyHtml: () => "rebuilt",
+    },
+    [
+      "let libraryTitlesLoading = false; let libraryBodyHtml = null;",
+      functionSource("loadLibraryTitles"),
+    ],
+  );
+
+  await ctx.loadLibraryTitles();
+
+  for (const r of rows) {
+    assert.equal(r.label(), "Title " + r.dataset.path, r.dataset.path);
+  }
+  assert.equal(reads, twins.length + others.length, "a file listed twice is read once");
+});
+
+test("chat reads the reading view's rendered text, block breaks included", () => {
+  const preview = { innerText: "Intro\n\nThis paragraph", textContent: "IntroThis paragraph.x{fill:red}" };
+  const ctx = runtime(
+    {
+      document: {
+        getElementById: (id) => (id === "preview" ? preview : { value: "# source" }),
+        body: { classList: { contains: () => false } },
+      },
+    },
+    [functionSource("getDocumentText")],
+  );
+  assert.equal(ctx.getDocumentText(), "Intro\n\nThis paragraph");
+});
+
+test("every write to the preview goes through the render that announces markv:render-complete", () => {
+  // Heading anchors and code chrome are wired on markv:render-complete, not
+  // by a MutationObserver. A new place that fills #preview outside render()
+  // must dispatch that event too, or those controls go missing.
+  const writes = [
+    ...html.matchAll(
+      /els\.preview\.(?:innerHTML\s*=|replaceChildren\(|appendChild\(|insertBefore\()/g,
+    ),
+  ].length;
+  assert.equal(writes, 5, "review the new #preview write, then update this count");
+  assert.match(
+    functionSource("render"),
+    /paint\(\);[\s\S]*new CustomEvent\("markv:render-complete"/,
+  );
 });

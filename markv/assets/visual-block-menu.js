@@ -98,9 +98,15 @@
       syncMirrorStyles();
       mirror.textContent = editor.value.substring(0, clampedPosition);
 
-      const marker = document.createElement("span");
-      marker.textContent = "\u200b";
-      mirror.appendChild(marker);
+      const actions = window.MarkVEditorMarkdownActions;
+      let marker;
+      if (actions && actions.appendCaretMarker) {
+        marker = actions.appendCaretMarker(mirror, editor.value, clampedPosition);
+      } else {
+        marker = document.createElement("span");
+        marker.textContent = "\u2060";
+        mirror.appendChild(marker);
+      }
 
       const cs = window.getComputedStyle(editor);
       const borderTop = parseFloat(cs.borderTopWidth) || 0;

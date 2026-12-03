@@ -25,3 +25,11 @@ The local server, browser, and temporary state are cleaned up after the run.
 
 The Node onboarding tests exercise the startup coordinator, document request
 ordering, and service-worker activation/update events against controlled I/O.
+
+`asset-versions.test.cjs` pins each `?v=` asset to its content, because the
+service worker serves those files cache-first. After changing one, bump its
+`?v=` in both `index.html` and `sw.js`, then record the new version:
+
+```sh
+MARKV_RECORD_ASSET_VERSIONS=1 node --test tests/asset-versions.test.cjs
+```

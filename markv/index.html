@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-Z/PYh8fvgSBd+Q5eJUdTXmgjoHZfICJ0xgN0tUvXEs0=' 'sha256-ITSVq5VlTgdU5q+DHYGw4aLXQwCKn1xQnHwW9LIDhQM=' 'sha256-iknxr6mXsKtXwRbmVWld4uTD5NLhmB6gxd6MhpOwMrs=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-jedzqlPrC3mbq8EtwjQCBJYI8F1hELXPLOSTBCNi3EU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-MWi04aaU72gcPiq2g1QMYHaQATY0lIAwFVlrFX/jhVU=' 'sha256-ITSVq5VlTgdU5q+DHYGw4aLXQwCKn1xQnHwW9LIDhQM=' 'sha256-HMlyGbHP0PpjY0dQu8rzsihWEDWlAgrluwwwTf6ZgJ8=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-JUhhqxJmtDnY5lBJdThTYJqFuZ0WnRbAnctiQqjtFQQ='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -11292,20 +11292,20 @@ Drop a .md file anywhere on the page, or open one from Files."
     </div>
 
     <script async src="assets/analytics.js"></script>
-    <script src="assets/library-core.js?v=22"></script>
-    <script src="assets/visual-blocks.js?v=16"></script>
+    <script src="assets/library-core.js?v=23"></script>
+    <script src="assets/visual-blocks.js?v=17"></script>
     <script src="assets/shortcut-registry.js?v=6"></script>
-    <script src="assets/editor-markdown-actions.js?v=5"></script>
-    <script src="assets/editor-find.js?v=2"></script>
-    <script src="assets/command-palette-core.js?v=2"></script>
-    <script src="assets/command-palette-host.js?v=11"></script>
+    <script src="assets/editor-markdown-actions.js?v=6"></script>
+    <script src="assets/editor-find.js?v=3"></script>
+    <script src="assets/command-palette-core.js?v=3"></script>
+    <script src="assets/command-palette-host.js?v=12"></script>
     <script src="assets/command-palette.js?v=6"></script>
     <script src="assets/export-core.js?v=4"></script>
-    <script src="assets/export-host.js?v=9"></script>
+    <script src="assets/export-host.js?v=10"></script>
     <script src="assets/csv-sheet.js?v=1"></script>
     <script src="assets/ai-help.js?v=1"></script>
     <script src="assets/pwa.js?v=2"></script>
-    <script src="assets/welcome.js?v=7"></script>
+    <script src="assets/welcome.js?v=8"></script>
 
     <script>
       /**
@@ -19920,6 +19920,7 @@ Return JSON only.`;
           state.hasSessionDraft = false;
           state.lastHandleMtime = null;
           state.lastHandleSize = null;
+          state.lastHandleReadAt = null;
           updateUiState();
 
           if (options.rerender === false) {
@@ -23595,22 +23596,23 @@ Return JSON only.`;
               const allRows = Array.from(
                 els.libraryBody.querySelectorAll('[data-kind="file"]'),
               );
+              const batchKeys = new Set();
               const pending = allRows
                 .filter(function (row) {
-                  const meta = libraryFileMeta.get(
-                    libraryKey(row.dataset.folderId, row.dataset.path),
-                  );
-                  return !meta || meta.stale;
-                })
-                .slice(0, 24);
+                  const key = libraryKey(row.dataset.folderId, row.dataset.path);
+                  const meta = libraryFileMeta.get(key);
+                  // A file listed twice (Recent and the tree) is read once.
+                  if ((meta && !meta.stale) || batchKeys.has(key)) return false;
+                  if (batchKeys.size >= 24) return false;
+                  batchKeys.add(key);
+                  return true;
+                });
               if (!pending.length) break;
-              const batchKeys = new Set();
               await Promise.all(
                 pending.map(async function (row) {
                   const folderId = row.dataset.folderId;
                   const path = row.dataset.path;
                   const key = libraryKey(folderId, path);
-                  batchKeys.add(key);
                   const folder = getLibraryFolderById(folderId);
                   let meta = { title: "", status: "" };
                   try {
@@ -23627,9 +23629,10 @@ Return JSON only.`;
                 }),
               );
               updatedAny = true;
-              pending.forEach(applyRowMeta);
+              // Every live row of a file read in this batch, so a Recent row
+              // and its tree twin both get the title; other rows are untouched.
               els.libraryBody
-                .querySelectorAll('[data-kind="file"][data-recent]')
+                .querySelectorAll('[data-kind="file"]')
                 .forEach(function (row) {
                   if (
                     batchKeys.has(
@@ -24944,10 +24947,7 @@ Return JSON only.`;
           state.baseHref = window.location.href;
           state.dirty = false;
           state.hasSessionDraft = false;
-          state.lastHandleMtime =
-            typeof file.lastModified === "number" ? file.lastModified : null;
-          state.lastHandleSize =
-            typeof file.size === "number" ? file.size : null;
+          rememberHandleSnapshot(file);
 
           setEditorMarkdown(markdown);
           updateLibraryContextDocument(folder, path, markdown);
@@ -28600,10 +28600,7 @@ Return JSON only.`;
           state.baseHref = window.location.href;
           state.dirty = false;
           state.hasSessionDraft = false;
-          state.lastHandleMtime =
-            typeof file.lastModified === "number" ? file.lastModified : null;
-          state.lastHandleSize =
-            typeof file.size === "number" ? file.size : null;
+          rememberHandleSnapshot(file);
           setEditorMarkdown(markdown);
           updateUiState();
 
@@ -28662,11 +28659,28 @@ Return JSON only.`;
           state.autoRefreshTimer = window.setTimeout(runAutoRefreshTick, 1500);
         }
 
+        // Some file systems keep modified times to the second or two
+        // (FAT, SMB). A file read within that window of its last write could
+        // change again without a new time, so its snapshot is only trusted
+        // once it had been quiet for longer than that when it was read.
+        const HANDLE_MTIME_SETTLE_MS = 3000;
+
+        function rememberHandleSnapshot(file) {
+          state.lastHandleMtime =
+            typeof file.lastModified === "number" ? file.lastModified : null;
+          state.lastHandleSize =
+            typeof file.size === "number" ? file.size : null;
+          state.lastHandleReadAt = Date.now();
+        }
+
         function isUnchangedHandleSnapshot(file) {
           return (
             !state.dirty &&
             typeof file.lastModified === "number" &&
             state.lastHandleMtime !== null &&
+            typeof state.lastHandleReadAt === "number" &&
+            state.lastHandleReadAt - state.lastHandleMtime >=
+              HANDLE_MTIME_SETTLE_MS &&
             file.lastModified === state.lastHandleMtime &&
             (typeof file.size !== "number" ||
               file.size === state.lastHandleSize)
@@ -31065,7 +31079,6 @@ Return JSON only.`;
         }
 
         var sharedTextareaMirror = null;
-        var sharedTextareaMarker = null;
         var TEXTAREA_MIRROR_PROPERTIES = [
           "boxSizing",
           "borderTopWidth",
@@ -31104,7 +31117,6 @@ Return JSON only.`;
             sharedTextareaMirror.style.whiteSpace = "pre-wrap";
             sharedTextareaMirror.style.overflowWrap = "break-word";
             sharedTextareaMirror.style.wordWrap = "break-word";
-            sharedTextareaMarker = document.createElement("span");
           }
           if (!sharedTextareaMirror.isConnected) {
             document.body.appendChild(sharedTextareaMirror);
@@ -31121,11 +31133,12 @@ Return JSON only.`;
         function measureTextareaCaretTop(textarea, position) {
           var clampedPosition = clampNumber(position, 0, textarea.value.length);
           var mirror = syncTextareaMeasurementMirror(textarea);
-          var marker = sharedTextareaMarker;
-
-          marker.textContent = "\u200b";
           mirror.textContent = textarea.value.slice(0, clampedPosition);
-          mirror.appendChild(marker);
+          var marker = window.MarkVEditorMarkdownActions.appendCaretMarker(
+            mirror,
+            textarea.value,
+            clampedPosition,
+          );
 
           var top = marker.offsetTop;
           mirror.textContent = "";
@@ -31405,10 +31418,14 @@ Return JSON only.`;
             }
             last = offset;
             const marker = document.createElement("span");
-            marker.textContent = "\u200b";
+            marker.textContent = window.MarkVEditorMarkdownActions.CARET_MARKER;
             frag.appendChild(marker);
             return marker;
           });
+          // The last anchor's word, so it wraps as it does in the editor.
+          const lastTail =
+            window.MarkVEditorMarkdownActions.caretWordTail(text, last);
+          if (lastTail) frag.appendChild(document.createTextNode(lastTail));
           mirror.textContent = "";
           mirror.appendChild(frag);
           const lead = 24;
@@ -34548,7 +34565,10 @@ Return JSON only.`;
             return editor.value;
           }
           const preview = document.getElementById("preview");
-          return (preview && (preview.textContent || preview.innerText)) || "";
+          // innerText, not textContent: it keeps the line breaks between
+          // blocks and leaves out diagram CSS and MathML copies. It runs once
+          // per question, so its layout cost does not matter.
+          return (preview && preview.innerText) || "";
         }
 
         function getDocumentFingerprint(knownText) {
@@ -35912,9 +35932,11 @@ Return JSON only.`;
         function getCaretViewportRect(position) {
           syncMirrorStyles();
           mirror.textContent = editor.value.substring(0, position);
-          const span = document.createElement("span");
-          span.textContent = "\u200b";
-          mirror.appendChild(span);
+          const span = window.MarkVEditorMarkdownActions.appendCaretMarker(
+            mirror,
+            editor.value,
+            position,
+          );
 
           const cs = window.getComputedStyle(editor);
           const borderTop = parseFloat(cs.borderTopWidth) || 0;
@@ -35941,16 +35963,18 @@ Return JSON only.`;
             );
           }
           const startSpan = document.createElement("span");
-          startSpan.textContent = "\u200b";
+          startSpan.textContent = window.MarkVEditorMarkdownActions.CARET_MARKER;
           frag.appendChild(startSpan);
           if (end > start) {
             frag.appendChild(
               document.createTextNode(editor.value.substring(start, end)),
             );
           }
-          const endSpan = document.createElement("span");
-          endSpan.textContent = "\u200b";
-          frag.appendChild(endSpan);
+          const endSpan = window.MarkVEditorMarkdownActions.appendCaretMarker(
+            frag,
+            editor.value,
+            end,
+          );
 
           mirror.textContent = "";
           mirror.appendChild(frag);
@@ -36475,7 +36499,7 @@ Return JSON only.`;
       })();
     </script>
 
-    <script src="assets/visual-block-menu.js?v=16"></script>
+    <script src="assets/visual-block-menu.js?v=17"></script>
     <!-- Keeps the toolbar's Read/Edit segment visually in sync
          with body.edit-mode-active / body.mindmap-open. -->
     <script src="assets/toolbar-sync.js?v=3"></script>
