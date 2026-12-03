@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-rs9wGnFTpiPLr/Fm67R0ikzieAsodDFVVhGi+7VXFzI=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-6v/mtVIXB5kfOmAz7VO+Obo10iCAqPo+uSEh+85cbrE=' 'sha256-SutZK/Ft89wejkXDP5zlk2RAICIzYvHcl/E2gq1vrNE=' 'sha256-O3UCU//BFCpy2L1EZWZkOr/F5H941ARAyovxPjE+M74=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-lHZB5jp1zqqQIt+dZXxT1xCAHbJhNEGNx36zowvQyWU='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -2753,6 +2753,7 @@
         min-height: 0;
         padding: 0 4px 0 0;
         list-style: none;
+        position: relative;
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -2797,19 +2798,44 @@
           background: color-mix(in srgb, var(--fg-subtle) 34%, transparent);
         }
       }
+      /* The stepped rail: one SVG path down the left edge that turns
+         in with a soft curve wherever the heading depth changes. The
+         thumb is the same path, dashed to the active section. */
+      .reader-outline__rail {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      .reader-outline__rail svg {
+        display: block;
+        overflow: visible;
+      }
+      .reader-outline__rail path {
+        fill: none;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+      }
+      .reader-outline__track {
+        stroke: color-mix(in srgb, var(--fg-subtle) 42%, transparent);
+      }
+      .reader-outline__thumb {
+        stroke: var(--accent-fg);
+        transition:
+          stroke-dasharray var(--motion-small) var(--ease-calm),
+          stroke-dashoffset var(--motion-small) var(--ease-calm);
+      }
       .reader-outline__link {
+        --rail-x: 1px;
         display: block;
         box-sizing: border-box;
         max-width: 100%;
-        padding: 4.5px 0 4.5px 10px;
-        border-left: 2px solid transparent;
+        padding: 4.5px 0 4.5px calc(var(--rail-x) + 11px);
         color: var(--fg-muted);
         font-size: 13px;
         line-height: 1.25;
         text-decoration: none;
-        transition:
-          border-color var(--motion-micro) var(--ease-calm),
-          color var(--motion-micro) var(--ease-calm);
+        transition: color var(--motion-micro) var(--ease-calm);
       }
       .reader-outline__text {
         display: -webkit-box;
@@ -2819,20 +2845,21 @@
         -webkit-line-clamp: 2;
       }
       .reader-outline__link[data-level="3"] {
-        padding-left: 18px;
+        --rail-x: 13px;
         color: var(--fg-subtle);
         font-size: 12px;
       }
       .reader-outline__link[data-level="4"] {
-        padding-left: 26px;
+        --rail-x: 25px;
         color: var(--fg-subtle);
         font-size: 12px;
       }
       .reader-outline__link:hover,
-      .reader-outline__link:focus-visible,
-      .reader-outline__link[aria-current="true"] {
-        border-left-color: var(--accent-fg);
+      .reader-outline__link:focus-visible {
         color: var(--fg-default);
+      }
+      .reader-outline__link[aria-current="true"] {
+        color: var(--accent-fg);
       }
       .reader-outline__link:focus-visible {
         outline: 2px solid var(--accent-fg);
@@ -17984,9 +18011,13 @@ Return JSON only.`;
         let readerConnectionsRequestToken = 0;
         let readerOutlineHeadings = [];
         let readerOutlineRaf = 0;
+        // Where each outline link starts and ends along the rail path.
+        let readerOutlineRailMarks = new Map();
+        let readerOutlineRailObserver = null;
 
         function hideReaderRail() {
           readerOutlineHeadings = [];
+          if (readerOutlineRailObserver) readerOutlineRailObserver.disconnect();
           if (els.readerConnections) {
             els.readerConnections.hidden = true;
             els.readerConnections.textContent = "";
@@ -18059,7 +18090,107 @@ Return JSON only.`;
               ? activeText + " · " + countText
               : countText;
           }
+          moveReaderOutlineThumb(activeLink);
           scrollReaderOutlineItemIntoView(activeLink);
+        }
+
+        // Trace the rail down the links: a straight run beside each one,
+        // and where the depth changes, a quarter turn in or out, a short
+        // level stretch, and a quarter turn back down, centred on the gap.
+        function drawReaderOutlineRail(list) {
+          const rail = list && list.querySelector(".reader-outline__rail");
+          if (!rail || !list.offsetHeight) return;
+          const rows = Array.from(
+            list.querySelectorAll(".reader-outline__link"),
+          ).map(function (link) {
+            const item = link.parentElement;
+            return {
+              link: link,
+              x:
+                parseFloat(getComputedStyle(link).getPropertyValue("--rail-x")) ||
+                1,
+              top: item.offsetTop,
+              bottom: item.offsetTop + item.offsetHeight,
+            };
+          });
+          if (!rows.length) return;
+          const r = 6; // half the 12px indent step: one clean S per turn
+          const arc = (Math.PI * r) / 2;
+          let x = rows[0].x;
+          let y = rows[0].top;
+          let length = 0;
+          let d = "M" + x + " " + y;
+          readerOutlineRailMarks = new Map();
+          rows.forEach(function (row, i) {
+            const start = length;
+            if (i > 0 && row.x !== x) {
+              y += r;
+              d += " A" + r + " " + r + " 0 0 " + (row.x > x ? 1 : 0);
+              d += " " + row.x + " " + y;
+              x = row.x;
+              length += arc;
+            }
+            const next = rows[i + 1];
+            const edge = next ? next.top : row.bottom;
+            const turns = next && next.x !== x;
+            const stop = turns ? edge - r : edge;
+            length += Math.max(0, stop - y);
+            y = stop;
+            d += " V" + y;
+            if (turns) {
+              const s = next.x > x ? 1 : -1;
+              d += " A" + r + " " + r + " 0 0 " + (s > 0 ? 0 : 1);
+              d += " " + (x + s * r) + " " + edge;
+              d += " H" + (next.x - s * r);
+              length += arc + Math.abs(next.x - x) - 2 * r;
+              x = next.x - s * r;
+              y = edge;
+            }
+            readerOutlineRailMarks.set(row.link, { start: start, end: length });
+          });
+          const svg = rail.querySelector("svg");
+          svg.setAttribute(
+            "width",
+            rows.reduce(function (most, row) {
+              return Math.max(most, row.x);
+            }, 0) + 2,
+          );
+          svg.setAttribute("height", y);
+          rail.querySelectorAll("path").forEach(function (path) {
+            path.setAttribute("d", d);
+          });
+          rail.dataset.length = String(length);
+          // A redraw only re-measures, so place the thumb without sliding.
+          const thumb = rail.querySelector(".reader-outline__thumb");
+          thumb.style.transition = "none";
+          moveReaderOutlineThumb(list.querySelector('[aria-current="true"]'));
+          getComputedStyle(thumb).strokeDashoffset;
+          thumb.style.transition = "";
+        }
+
+        function moveReaderOutlineThumb(link) {
+          const mark = link && readerOutlineRailMarks.get(link);
+          const thumb =
+            link &&
+            link.closest(".reader-outline").querySelector(".reader-outline__thumb");
+          if (!mark || !thumb) return;
+          const total = Number(thumb.closest(".reader-outline__rail").dataset.length);
+          thumb.style.strokeDasharray = mark.end - mark.start + " " + total;
+          thumb.style.strokeDashoffset = String(-mark.start);
+        }
+
+        // Rewraps change where every turn sits, so redraw on any resize.
+        function watchReaderOutlineRail() {
+          if (readerOutlineRailObserver) readerOutlineRailObserver.disconnect();
+          const list = els.readerConnections.querySelector(".reader-outline");
+          if (!list || typeof ResizeObserver === "undefined") return;
+          readerOutlineRailObserver = new ResizeObserver(function () {
+            drawReaderOutlineRail(list);
+          });
+          readerOutlineRailObserver.observe(list);
+          list.querySelectorAll(".reader-outline__item").forEach(function (item) {
+            readerOutlineRailObserver.observe(item);
+          });
         }
 
         function scrollReaderOutlineItemIntoView(link) {
@@ -18175,6 +18306,9 @@ Return JSON only.`;
             '<span class="reader-outline-toggle__chevron" aria-hidden="true"></span>' +
             "</button>" +
             '<ol id="readerOutlineList" class="reader-outline">' +
+            '<li class="reader-outline__rail" aria-hidden="true">' +
+            '<svg><path class="reader-outline__track"></path>' +
+            '<path class="reader-outline__thumb"></path></svg></li>' +
             list +
             "</ol></section>"
           );
@@ -18433,6 +18567,7 @@ Return JSON only.`;
             hasConnections,
           );
           els.previewPane.classList.add("has-reader-rail");
+          watchReaderOutlineRail();
           scheduleReaderOutlineActiveUpdate();
         }
 
