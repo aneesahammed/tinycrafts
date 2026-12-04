@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-MWi04aaU72gcPiq2g1QMYHaQATY0lIAwFVlrFX/jhVU=' 'sha256-ITSVq5VlTgdU5q+DHYGw4aLXQwCKn1xQnHwW9LIDhQM=' 'sha256-HMlyGbHP0PpjY0dQu8rzsihWEDWlAgrluwwwTf6ZgJ8=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-JUhhqxJmtDnY5lBJdThTYJqFuZ0WnRbAnctiQqjtFQQ='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-ovaqRzNlBv+5B17ewJEzF9c8126jV29wpu+0odpdZk4=' 'sha256-6/qzCPYaMJmJzYRx2N2KSZ1yDxiKn3OVzrR93dhJcuY=' 'sha256-H8pztJyYI/qulqTb4Tx596waiHROks4Fn5wwHK0sA/A=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-JUhhqxJmtDnY5lBJdThTYJqFuZ0WnRbAnctiQqjtFQQ='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -6305,54 +6305,6 @@
         cursor: not-allowed;
       }
 
-      /* ---------- AI Settings ---------- */
-      .chat-settings {
-        padding: 12px 14px;
-        border-top: 1px solid var(--border-soft);
-        font-family: var(--font-sans);
-        font-size: 12px;
-        color: var(--fg-muted);
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        flex-shrink: 0;
-      }
-      .chat-settings.hidden {
-        display: none;
-      }
-      .chat-settings label {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-      }
-      .chat-settings label span {
-        font-weight: 600;
-        font-size: 12px;
-        letter-spacing: 0;
-        color: var(--fg-subtle);
-      }
-      .chat-settings input,
-      .chat-settings select {
-        border: 1px solid var(--border-default);
-        border-radius: 6px;
-        padding: 5px 8px;
-        font-size: 12px;
-        color: var(--fg-default);
-        background: var(--bg-canvas);
-        font-family: var(--font-mono);
-      }
-      .chat-settings input:focus,
-      .chat-settings select:focus {
-        outline: none;
-        border-color: var(--accent-fg);
-      }
-      .chat-settings-note {
-        margin: 0;
-        color: var(--fg-subtle);
-        font-size: 11px;
-        line-height: 1.45;
-      }
-
       /* The old inline chat settings panel is now permanently hidden.
          Its inputs remain in the DOM as the source of truth for AI config —
          the new global settings drawer mirrors values into them. */
@@ -10770,6 +10722,7 @@ Drop a .md file anywhere on the page, or open one from Files."
                 type="button"
                 class="mermaid-viewer-btn mermaid-viewer-btn--text"
                 title="Actual size (0)"
+                aria-label="Actual size"
               >
                 1:1
               </button>
@@ -30166,14 +30119,6 @@ Return JSON only.`;
             return;
           }
 
-          if (typeof window.markvLLM !== "function") {
-            showMindmapError(
-              "Configure an LLM client for AI-assisted concept extraction. Local deterministic connections are shown on the reading page when this document is opened from a library folder.",
-              "no_client",
-            );
-            return;
-          }
-
           // LLM path
           mindmapState.isLoading = true;
           if (loading) loading.classList.remove("is-hidden");
@@ -32464,9 +32409,7 @@ Return JSON only.`;
           id="chatSettingsBtn"
           class="chat-header-btn"
           title="AI settings"
-          aria-label="Settings"
-          aria-controls="chatSettings"
-          aria-expanded="false"
+          aria-label="AI settings"
         >
           <svg
             width="16"
@@ -32530,79 +32473,20 @@ Return JSON only.`;
         aria-live="polite"
         aria-atomic="true"
       ></div>
-      <div
-        id="chatSettings"
-        class="chat-settings hidden"
-        aria-hidden="true"
-        hidden
-      >
-        <label>
-          <span>Provider</span>
-          <select id="llmProvider" aria-label="AI provider">
-            <option value="ollama">Ollama</option>
-            <option value="groq">Groq</option>
-            <option value="openrouter">OpenRouter</option>
-          </select>
-        </label>
-        <label id="ollamaEndpointField">
-          <span>Local Ollama Endpoint</span>
-          <input
-            id="ollamaEndpoint"
-            type="text"
-            value="http://localhost:11434"
-            placeholder="http://localhost:11434"
-          />
-        </label>
-        <label id="ollamaModelField">
-          <span>Ollama Model</span>
-          <input
-            id="ollamaModel"
-            type="text"
-            value=""
-          />
-        </label>
-        <label id="groqApiKeyField" hidden>
-          <span>Groq API key</span>
-          <input
-            id="groqApiKey"
-            type="password"
-            placeholder="gsk_..."
-            autocomplete="off"
-            spellcheck="false"
-          />
-        </label>
-        <label id="groqModelField" hidden>
-          <span>Groq Model</span>
-          <input
-            id="groqModel"
-            type="text"
-            value="openai/gpt-oss-120b"
-            placeholder="openai/gpt-oss-120b"
-          />
-        </label>
-        <label id="openrouterApiKeyField" hidden>
-          <span>OpenRouter API key</span>
-          <input
-            id="openrouterApiKey"
-            type="password"
-            placeholder="sk-or-..."
-            autocomplete="off"
-            spellcheck="false"
-          />
-        </label>
-        <label id="openrouterModelField" hidden>
-          <span>OpenRouter Model</span>
-          <input
-            id="openrouterModel"
-            type="text"
-            value="openai/gpt-oss-120b"
-            placeholder="openai/gpt-oss-120b"
-          />
-        </label>
-        <p id="chatSettingsNote" class="chat-settings-note">
-          Groq and OpenRouter need an API key. Ollama stays local and needs a
-          loopback endpoint.
-        </p>
+      <!-- AI settings state. The Settings drawer edits these values; chat and
+           the mindmap read them. Never shown. -->
+      <div id="chatSettings" hidden>
+        <select id="llmProvider" aria-label="AI provider">
+          <option value="ollama">Ollama</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+        <input id="ollamaEndpoint" type="text" value="http://localhost:11434" />
+        <input id="ollamaModel" type="text" value="" />
+        <input id="groqApiKey" type="password" autocomplete="off" />
+        <input id="groqModel" type="text" value="openai/gpt-oss-120b" />
+        <input id="openrouterApiKey" type="password" autocomplete="off" />
+        <input id="openrouterModel" type="text" value="openai/gpt-oss-120b" />
       </div>
       <div class="chat-input-area">
         <div class="chat-input-card">
@@ -33169,9 +33053,8 @@ Return JSON only.`;
         }
 
         function fireLegacyInput(el) {
-          // The existing chat IIFE listens for 'change' + 'input' on the
-          // legacy inputs to persist LLM settings. Dispatching these
-          // events lets the mirror update re-run its save pipeline.
+          // The chat IIFE saves LLM settings on 'change' from these inputs;
+          // dispatching it re-runs that save pipeline.
           el.dispatchEvent(new Event("input", { bubbles: true }));
           el.dispatchEvent(new Event("change", { bubbles: true }));
         }
@@ -33888,7 +33771,6 @@ Return JSON only.`;
         const panel = document.getElementById("chatPanel");
         const closeBtn = document.getElementById("chatCloseBtn");
         const settingsBtn = document.getElementById("chatSettingsBtn");
-        const settingsDiv = document.getElementById("chatSettings");
         const messagesDiv = document.getElementById("chatMessages");
         const chatLiveRegion = document.getElementById("chatLiveRegion");
         const chatHelp = document.getElementById("chatHelp");
@@ -33899,20 +33781,8 @@ Return JSON only.`;
         const ollamaModelInput = document.getElementById("ollamaModel");
         const groqApiKeyInput = document.getElementById("groqApiKey");
         const groqModelInput = document.getElementById("groqModel");
-        const ollamaEndpointField = document.getElementById(
-          "ollamaEndpointField",
-        );
-        const ollamaModelField = document.getElementById("ollamaModelField");
-        const groqApiKeyField = document.getElementById("groqApiKeyField");
-        const groqModelField = document.getElementById("groqModelField");
         const openrouterApiKeyInput = document.getElementById("openrouterApiKey");
         const openrouterModelInput = document.getElementById("openrouterModel");
-        const openrouterApiKeyField = document.getElementById(
-          "openrouterApiKeyField",
-        );
-        const openrouterModelField = document.getElementById(
-          "openrouterModelField",
-        );
         const CHAT_HISTORY_LIMIT = 8;
         const HISTORY_CHAR_LIMIT = 1200;
         const CHAT_MESSAGE_DOM_LIMIT = 40;
@@ -34032,15 +33902,6 @@ Return JSON only.`;
           openrouterModelInput.value =
             next.openrouterModel || DEFAULT_LLM_SETTINGS.openrouterModel;
         }
-        function syncLlmSettingsUi() {
-          const provider = normalizeLlmProvider(providerInput.value);
-          ollamaEndpointField.hidden = provider !== "ollama";
-          ollamaModelField.hidden = provider !== "ollama";
-          groqApiKeyField.hidden = provider !== "groq";
-          groqModelField.hidden = provider !== "groq";
-          openrouterApiKeyField.hidden = provider !== "openrouter";
-          openrouterModelField.hidden = provider !== "openrouter";
-        }
         function saveLlmSettings() {
           const settings = getCurrentLlmSettings();
           // Credentials live only in the inputs and the encrypted secret store.
@@ -34057,7 +33918,6 @@ Return JSON only.`;
               model: settings.ollamaModel,
             }),
           );
-          syncLlmSettingsUi();
         }
         function hasConfiguredLlm() {
           const settings = getCurrentLlmSettings();
@@ -34070,7 +33930,6 @@ Return JSON only.`;
           return Boolean(settings.endpoint && settings.ollamaModel);
         }
         applyLlmSettings(migrateLlmSettings(readStoredLlmSettings()));
-        syncLlmSettingsUi();
         saveLlmSettings();
         [
           providerInput,
@@ -34082,10 +33941,6 @@ Return JSON only.`;
           openrouterModelInput,
         ].forEach(function (input) {
           input.addEventListener("change", saveLlmSettings);
-          input.addEventListener("input", function () {
-            if (input === providerInput) return;
-            syncLlmSettingsUi();
-          });
         });
 
         function isLoopbackHostname(hostname) {
@@ -34345,13 +34200,6 @@ Return JSON only.`;
           });
         }
 
-        function setSettingsOpen(isOpen) {
-          settingsDiv.classList.toggle("hidden", !isOpen);
-          settingsDiv.hidden = !isOpen;
-          settingsDiv.setAttribute("aria-hidden", String(!isOpen));
-          settingsBtn.setAttribute("aria-expanded", String(isOpen));
-        }
-
         function showChatPanel(options) {
           const opts = options || {};
           const shouldFocusInput = opts.focusInput !== false;
@@ -34377,7 +34225,6 @@ Return JSON only.`;
           panel.classList.add("hidden");
           panel.hidden = true;
           panel.setAttribute("aria-hidden", "true");
-          setSettingsOpen(false);
           document.body.classList.remove("chat-open");
           fab.classList.remove("hidden");
           fab.removeAttribute("aria-hidden");
@@ -34457,8 +34304,7 @@ Return JSON only.`;
           hideChatPanel();
         });
         settingsBtn.addEventListener("click", function () {
-          // Old inline panel is retired. The chat gear now opens the
-          // global settings drawer, scrolled to the AI Provider section.
+          // Opens the Settings drawer at the AI section.
           if (typeof window.__openGlobalSettings === "function") {
             window.__openGlobalSettings({ returnFocusTo: settingsBtn });
           }
