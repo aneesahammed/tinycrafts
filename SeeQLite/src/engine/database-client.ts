@@ -20,6 +20,8 @@ export class DatabaseClient {
         pending.reject(new Error(response.message));
       } else if (response.type === 'ready') {
         pending.resolve(response);
+      } else if (response.type === 'copy') {
+        pending.resolve(response.bytes);
       } else if (response.type === 'details') {
         pending.resolve(response.details);
       } else {
@@ -44,20 +46,25 @@ export class DatabaseClient {
     return this.openBytes(bytes, file.name);
   }
 
-  openBytes(bytes: ArrayBuffer, fileName: string) {
+  openBytes(bytes: ArrayBuffer, fileName: string, editCopy = false) {
     this.terminate('Opening a new database.');
     const epoch = ++this.epoch;
     const requestId = `open-${++this.sequence}`;
     return this.send<{ fileName: string; tableCount: number; catalog: Catalog }>(
-      { type: 'open', requestId, epoch, bytes, fileName },
+      { type: 'open', requestId, epoch, bytes, fileName, editCopy },
       [bytes],
     );
   }
 
-  async openSample(url = './sample.sqlite') {
+  async openSample(url = './sample.sqlite', editCopy = false) {
     const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error('The bundled sample database could not be loaded.');
-    return this.openBytes(await response.arrayBuffer(), 'sample.sqlite');
+    return this.openBytes(await response.arrayBuffer(), 'sample.sqlite', editCopy);
+  }
+
+  exportCopy() {
+    if (!this.worker) return Promise.reject(new Error('Open an editable copy first.'));
+    return this.send<ArrayBuffer>({ type: 'exportCopy', requestId: `export-${++this.sequence}`, epoch: this.epoch });
   }
 
   query(sql: string) {

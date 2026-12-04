@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-- Build one browser-only, local-first, read-only SQLite explorer. No backend, accounts, analytics, AI, mutation, OPFS database persistence, relationship inference, or multi-database support in v1.
+- Build one browser-only, local-first SQLite explorer that opens databases read-only by default. Edit a copy permits UPDATE on ordinary tables in a temporary worker database and an explicit SQLite download. No backend, accounts, analytics, AI, in-place source mutation, OPFS database persistence, relationship inference, or multi-database support in v1.
 - Database bytes, schema, result rows, BLOB previews, file names/paths, and database-derived identifiers must never be sent over the network or written to persistent browser storage. The only persistent database-workflow exception is the bounded, versioned query-history record defined by HIST-01/HIST-02: SQL text plus status, timestamp, and duration, with no database affinity/fingerprint or derived metadata.
 - The source `File` is immutable. Every open, query, plan, cancellation, and failure path must preserve its bytes.
 

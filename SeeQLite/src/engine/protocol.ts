@@ -1,7 +1,8 @@
 export const SQLITE_RUNTIME_LOAD_ERROR = 'SQLite runtime download was interrupted. Check your connection, then retry opening the database.';
 
 export type WorkerRequest =
-  | { type: 'open'; requestId: string; epoch: number; bytes: ArrayBuffer; fileName: string }
+  | { type: 'open'; requestId: string; epoch: number; bytes: ArrayBuffer; fileName: string; editCopy?: boolean }
+  | { type: 'exportCopy'; requestId: string; epoch: number }
   | { type: 'query'; requestId: string; epoch: number; sql: string }
   | { type: 'details'; requestId: string; epoch: number; tableName: string };
 
@@ -79,12 +80,14 @@ export type QueryValue = string | number | bigint | null | QueryText | QueryBlob
 export type QueryResult = {
   columns: Column[];
   rows: QueryValue[][];
+  changedRows?: number;
   returnedRows: number;
   truncated: boolean;
   truncationReason?: 'row-limit' | 'cell-limit' | 'byte-limit';
 };
 
 export type WorkerResponse =
+  | { type: 'copy'; requestId: string; epoch: number; bytes: ArrayBuffer }
   | { type: 'ready'; requestId: string; epoch: number; fileName: string; tableCount: number; catalog: Catalog }
   | { type: 'details'; requestId: string; epoch: number; details: CatalogDetails }
   | { type: 'result'; requestId: string; epoch: number; result: QueryResult }

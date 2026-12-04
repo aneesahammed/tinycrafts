@@ -75,7 +75,6 @@ function SqlEditorFallback({ value, onChange, onRun, onPlan, onFormat }: SqlEdit
 function ChevronIcon() {
   return <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
-
 function RunIcon() {
   return <svg className="action-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 4 9 6-9 6V4Z" strokeLinejoin="round" /></svg>;
 }
@@ -111,6 +110,19 @@ export function App() {
   const dbMenuRef = useRef<HTMLDetailsElement>(null);
   const sourceRef = useRef<AppSource | null>(null);
   const capabilities = checkCapabilities();
+  const [editingCopy, setEditingCopy] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+
+  function canDiscardCopy() {
+    return !unsaved || window.confirm('Discard updates made since the last SQLite copy download?');
+  }
+
   const [fileName, setFileName] = useState('No database open');
   const [query, setQuery] = useState(SAMPLE_QUERY);
   const [recoverableDraft, setRecoverableDraft] = useState<string | null>(null);
@@ -256,9 +268,13 @@ export function App() {
     setStatus('SQL draft restored. Run it when ready.');
   }
 
-  async function openBytes(bytes: ArrayBuffer, name: string, source: AppSource, notice = '') {
+  const copyReadyMessage = 'Editing a temporary copy. Run an UPDATE, then download the SQLite copy from the database menu.';
+
+  async function openBytes(bytes: ArrayBuffer, name: string, source: AppSource, notice = '', editCopy = false) {
     sourceRef.current = source;
     setBusy(true);
+    setEditingCopy(false);
+    setUnsaved(false);
     setFileName('No database open');
     setResult(null);
     setPlanResult(null);
@@ -271,19 +287,20 @@ export function App() {
     setSelectedTable(null);
     previewSqlRef.current = null;
     setRecoverableDraft(null);
-    setStatus(`${notice ? `${notice} ` : ''}Opening a private, read-only database worker…`);
+    setStatus(`${notice ? `${notice} ` : ''}Opening a private SQLite worker…`);
     try {
       if (new TextDecoder().decode(bytes.slice(0, 16)) !== 'SQLite format 3\u0000') {
         throw new Error('That file does not have a readable SQLite 3 header.');
       }
       const walWarning = new Uint8Array(bytes.slice(0, 20))[18] === 2;
-      const ready = await client.openBytes(bytes, name);
+      const ready = await client.openBytes(bytes, name, editCopy);
+      setEditingCopy(editCopy);
       setFileName(name);
       setCatalog(ready.catalog);
       setWalSnapshot(walWarning);
       setSelectedTable(null);
       setView('query');
-      setStatus(`${ready.tableCount} table${ready.tableCount === 1 ? '' : 's'} ready${catalogLimitSuffix(ready.catalog)}. Run the sample query or write your own SELECT.`);
+      setStatus(editCopy ? copyReadyMessage : `${ready.tableCount} table${ready.tableCount === 1 ? '' : 's'} ready${catalogLimitSuffix(ready.catalog)}. Run the sample query or write your own SELECT.`);
     } catch (error) {
       client.terminate('The database did not open.');
       setStatus(error instanceof Error ? error.message : 'Could not open that database.');
@@ -292,7 +309,7 @@ export function App() {
     }
   }
 
-  async function openFile(file: File) {
+  async function openFile(file: File, editCopy = false) {
     if (isSQLiteSidecarName(file.name)) {
       setStatus('SQLite WAL, SHM, and journal sidecar files are not standalone databases. Choose the main database file.');
       return;
@@ -301,8 +318,15 @@ export function App() {
       setStatus('That file is over the 512 MB browser-safe limit and was not opened.');
       return;
     }
+    if (busy || !canDiscardCopy()) return;
+    setBusy(true);
     const notice = file.size >= SOFT_FILE_LIMIT ? 'This file is over 256 MB; importing it may use substantial browser memory.' : '';
-    await openBytes(await file.arrayBuffer(), file.name, { kind: 'file', file }, notice);
+    try {
+      await openBytes(await file.arrayBuffer(), file.name, { kind: 'file', file }, notice, editCopy);
+    } catch {
+      setBusy(false);
+      setStatus('The selected file could not be read.');
+    }
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -315,9 +339,11 @@ export function App() {
     void openFile(files[0]);
   }
 
-  async function openSample() {
+  async function openSample(editCopy = false) {
     sourceRef.current = { kind: 'sample' };
     setBusy(true);
+    setEditingCopy(false);
+    setUnsaved(false);
     setFileName('No database open');
     setResult(null);
     setPlanResult(null);
@@ -332,12 +358,13 @@ export function App() {
     setRecoverableDraft(null);
     setStatus('Opening the bundled sample database…');
     try {
-      const ready = await client.openSample('./sample.sqlite');
+      const ready = await client.openSample('./sample.sqlite', editCopy);
+      setEditingCopy(editCopy);
       setFileName(ready.fileName);
       setCatalog(ready.catalog);
       setSelectedTable(null);
       setView('query');
-      setStatus(`${ready.tableCount} tables ready${catalogLimitSuffix(ready.catalog)}. Pick a table or write your own SELECT.`);
+      setStatus(editCopy ? copyReadyMessage : `${ready.tableCount} tables ready${catalogLimitSuffix(ready.catalog)}. Pick a table or write your own SELECT.`);
     } catch (error) {
       client.terminate('The sample database did not open.');
       setStatus(error instanceof Error ? error.message : 'Could not open the sample database.');
@@ -346,17 +373,34 @@ export function App() {
     }
   }
 
-  async function reopenDatabase() {
+  async function reopenDatabase(editCopy = false) {
     const source = sourceRef.current;
     if (!source) return;
-    if (source.kind === 'sample') return openSample();
-    return openFile(source.file);
+    if (source.kind === 'sample') return openSample(editCopy);
+    return openFile(source.file, editCopy);
+  }
+
+  async function downloadCopy() {
+    setBusy(true);
+    try {
+      const bytes = await client.exportCopy();
+      downloadBlob(new Blob([bytes], { type: 'application/vnd.sqlite3' }), fileName.replace(/\.(sqlite3?|db)$/i, '') + '-copy.sqlite');
+      setUnsaved(false);
+      setStatus('SQLite copy download started.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Download failed.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   function resetWorkspace() {
+    if (!canDiscardCopy()) return;
     operationRef.current += 1;
     client.terminate('Workspace reset.');
     sourceRef.current = null;
+    setEditingCopy(false);
+    setUnsaved(false);
     setFileName('No database open');
     setCatalog(null);
     setWalSnapshot(false);
@@ -374,6 +418,7 @@ export function App() {
   }
 
   async function runQuery(selectedSql?: string) {
+    if (busy) return;
     const sql = selectedSql?.trim() ? selectedSql : queryRef.current;
     const operation = ++operationRef.current;
     const started = performance.now();
@@ -384,9 +429,10 @@ export function App() {
     try {
       const nextResult = await client.query(sql);
       if (operation !== operationRef.current) return;
-      setResult(nextResult);
+      if (nextResult.changedRows) setUnsaved(true);
+      setResult(nextResult.columns.length ? nextResult : null);
       addHistory({ sql, status: 'success', at: Date.now(), durationMs: performance.now() - started });
-      setStatus(`${nextResult.returnedRows} row${nextResult.returnedRows === 1 ? '' : 's'} returned${nextResult.truncated ? ` (${truncationLabel(nextResult.truncationReason)})` : ''}.`);
+      setStatus(nextResult.changedRows !== undefined ? `${nextResult.changedRows} row${nextResult.changedRows === 1 ? '' : 's'} updated in the copy.` : `${nextResult.returnedRows} row${nextResult.returnedRows === 1 ? '' : 's'} returned${nextResult.truncated ? ` (${truncationLabel(nextResult.truncationReason)})` : ''}.`);
     } catch (error) {
       if (operation !== operationRef.current) return;
       addHistory({ sql, status: 'error', at: Date.now(), durationMs: performance.now() - started });
@@ -453,12 +499,15 @@ export function App() {
   }
 
   function cancelQuery() {
+    if (!canDiscardCopy()) return;
     const active = activeQueryRef.current;
     operationRef.current += 1;
     activeQueryRef.current = null;
     if (active) addHistory({ sql: active.sql, status: 'cancelled', at: Date.now(), durationMs: performance.now() - active.started });
     client.terminate('Query stopped.');
     setBusy(false);
+    setEditingCopy(false);
+    setUnsaved(false);
     setFileName('No database open');
     setCatalog(null);
     setResult(null);
@@ -542,19 +591,20 @@ export function App() {
         <div className="file-status">
           {catalog ? (
             <details className="db-menu" ref={dbMenuRef}>
-              <summary className="db-pill" aria-label={`Database ${fileName}. Open database menu`}>
+              <summary className="db-pill" aria-label={`Database ${fileName}. ${editingCopy ? 'Editing copy. ' : ''}Open database menu`}>
                 <span className={busy ? 'db-dot busy' : 'db-dot ok'} aria-hidden="true" />
-                <strong dir="auto" title={fileName}>{fileName}</strong>
+                <strong dir="auto" title={fileName}>{editingCopy ? `Editing copy · ${fileName}` : fileName}</strong>
                 <span className="db-caret" aria-hidden="true"><ChevronIcon /></span>
               </summary>
               <div className="db-menu-list">
+                <button className="db-menu-item" disabled={busy} onClick={() => { closeDbMenu(); void (editingCopy ? downloadCopy() : reopenDatabase(true)); }}>{editingCopy ? 'Download SQLite copy' : 'Edit a copy'}</button>
                 {capabilities.ok ? <button className="db-menu-item" onClick={() => { closeDbMenu(); fileInput.current?.click(); }} disabled={busy}>Open another database</button> : null}
                 <button className="db-menu-item" onClick={() => { closeDbMenu(); void runReadiness(); }} disabled={busy}>Run readiness check</button>
                 <button className="db-menu-item" onClick={() => { closeDbMenu(); resetWorkspace(); }} disabled={busy}>Close database</button>
               </div>
             </details>
           ) : <strong className="db-none"><span aria-hidden="true"></span><span className="sr-only">No database open</span></strong>}
-          {sourceRef.current && fileName === 'No database open' ? <button className="secondary-button compact" onClick={reopenDatabase} disabled={busy}>{runtimeLoadFailed ? 'Retry opening database' : 'Reopen database'}</button> : null}
+          {sourceRef.current && fileName === 'No database open' ? <button className="secondary-button compact" onClick={() => void reopenDatabase()} disabled={busy}>{runtimeLoadFailed ? 'Retry opening database' : 'Reopen database'}</button> : null}
           <span className="db-status sr-only" title={status}>{status}</span>
         </div>
         {catalog ? <span className="header-stats" aria-hidden="true">{dbStats}</span> : null}
@@ -627,7 +677,7 @@ export function App() {
         ) : (
           <>
             <aside className="catalog-rail empty-rail" aria-label="Explorer" onPointerDown={(event) => beginRailResize('catalog', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><div className="rail-title"><h2>Explorer</h2></div><div className="empty-rail-content"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>Open a database to browse its tables, views, and relationships.</p></div><div className="rail-footer"><button className="quiet-button rail-open" onClick={() => fileInput.current?.click()} disabled={busy}>New database</button></div></aside>
-            <section className="work-main empty-workspace" aria-label="Database workspace"><div className="empty-workspace-toolbar"><span className="label">Workspace</span><span>Local SQLite</span></div><div className="empty-workspace-body"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="storage" /></span><h1>Open a SQLite database</h1><p className="lede">Explore its shape, run read-only SQL, and understand relationships without uploading a byte.</p><div className="privacy-note"><span className="status-dot" /> No server. No account. Your database stays in this browser tab.</div>{!capabilities.ok ? <div className="callout error" role="alert"><strong>Browser capability missing</strong><p>This browser needs {capabilities.missing.join(', ')} to run SeeQLite locally.</p></div> : <div className="open-zone" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}><div className="open-actions"><button className="primary-button" onClick={() => fileInput.current?.click()} disabled={busy}>{busy ? 'Working…' : 'Open SQLite database'}</button><button className="secondary-button" onClick={openSample} disabled={busy}>Try sample database</button></div><p className="helper">SQLite 3 files up to 512 MB. Drop one file anywhere in this workspace.</p></div>}<p className="intake-status" role="status" aria-live="polite">{status}</p></div></section>
+            <section className="work-main empty-workspace" aria-label="Database workspace"><div className="empty-workspace-toolbar"><span className="label">Workspace</span><span>Local SQLite</span></div><div className="empty-workspace-body"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="storage" /></span><h1>Open a SQLite database</h1><p className="lede">Explore its shape, run read-only SQL, and understand relationships without uploading a byte.</p><div className="privacy-note"><span className="status-dot" /> No server. No account. Your database stays in this browser tab.</div>{!capabilities.ok ? <div className="callout error" role="alert"><strong>Browser capability missing</strong><p>This browser needs {capabilities.missing.join(', ')} to run SeeQLite locally.</p></div> : <div className="open-zone" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}><div className="open-actions"><button className="primary-button" onClick={() => fileInput.current?.click()} disabled={busy}>{busy ? 'Working…' : 'Open SQLite database'}</button><button className="secondary-button" onClick={() => void openSample()} disabled={busy}>Try sample database</button></div><p className="helper">SQLite 3 files up to 512 MB. Drop one file anywhere in this workspace.</p></div>}<p className="intake-status" role="status" aria-live="polite">{status}</p></div></section>
             <aside id="object-inspector" className={`inspector-rail empty-inspector${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><InspectorToggle collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed((value) => !value)} /><div className="inspector-heading"><span className="label">Inspector</span><h2>Nothing selected</h2></div><div className="inspector-empty"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>After you choose a table, its columns, indexes, and relationships will appear here.</p></div></aside>
           </>
         )}
@@ -780,9 +830,13 @@ function downloadResult(result: QueryResult, format: 'csv' | 'json') {
     ? [headers.map(protectCsvFormula), ...result.rows.map((row) => row.map(csvValue))].map((row) => row.map(csvEscape).join(',')).join('\n')
     : JSON.stringify({ columns: headers, rows: result.rows.map((row) => row.map(jsonValue)), returnedRows: result.returnedRows, truncated: result.truncated, truncationReason: result.truncationReason ?? null }, null, 2);
   const blob = new Blob([body], { type: format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8' });
+  downloadBlob(blob, `seeqlite-result.${format}`);
+}
+
+function downloadBlob(blob: Blob, name: string) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `seeqlite-result.${format}`;
+  link.download = name;
   link.click();
   URL.revokeObjectURL(link.href);
 }

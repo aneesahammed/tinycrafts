@@ -5,6 +5,9 @@ import type { Catalog, CatalogColumn, CatalogDetails, CatalogForeignKey, Catalog
 let db: any = null;
 let sqlite3Runtime: any = null;
 let dbBufferPointer: number | undefined;
+let editingCopy = false;
+const writableTables = new Set<string>();
+let internalTransaction = false;
 let currentEpoch = 0;
 let queryDeadline = 0;
 
@@ -34,6 +37,8 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       }
       const sqlite3 = sqlite3Runtime ?? (sqlite3Runtime = await initializeSqliteRuntime());
       disposeDatabase(sqlite3);
+      editingCopy = request.editCopy === true;
+      writableTables.clear();
       currentEpoch = request.epoch;
       db = new sqlite3.oo1.DB(':memory:');
       const bytes = new Uint8Array(request.bytes);
@@ -49,14 +54,26 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         dbBufferPointer,
         bytes.byteLength,
         bytes.byteLength,
-        sqlite3.capi.SQLITE_DESERIALIZE_READONLY,
+        editingCopy ? sqlite3.capi.SQLITE_DESERIALIZE_FREEONCLOSE | sqlite3.capi.SQLITE_DESERIALIZE_RESIZEABLE : sqlite3.capi.SQLITE_DESERIALIZE_READONLY,
       );
+      // FREEONCLOSE transfers ownership even when deserialize fails.
+      if (editingCopy) dbBufferPointer = undefined;
       if (resultCode !== sqlite3.capi.SQLITE_OK) {
         throw new Error(`SQLite could not open that database (code ${resultCode}).`);
       }
-      configureReadOnly(sqlite3);
+      if (editingCopy) {
+        const pageSize = Number(db.selectValue('PRAGMA page_size'));
+        db.exec(`PRAGMA max_page_count = ${Math.floor(MAX_DATABASE_BYTES / pageSize)}`);
+        db.exec('PRAGMA foreign_keys = ON; PRAGMA trusted_schema = OFF');
+      }
+      configureAuthorization(sqlite3);
       configureProgressHandler(sqlite3);
       const catalog = readCatalog();
+      if (editingCopy) {
+        for (const table of catalog.tables) {
+          if (table.kind === 'table' && !table.internal) writableTables.add(table.name);
+        }
+      }
       sqlite3.capi.sqlite3_limit(db.pointer, sqlite3.capi.SQLITE_LIMIT_COLUMN, MAX_RESULT_COLUMNS);
       post({ type: 'ready', requestId: request.requestId, epoch: request.epoch, fileName: request.fileName, tableCount: catalog.tables.filter((table) => (table.kind === 'table' || table.kind === 'virtual') && !table.internal).length, catalog });
       return;
@@ -64,6 +81,12 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
     if (request.epoch !== currentEpoch) throw new Error('That database session is no longer active.');
     if (!db) throw new Error('Open a SQLite database before running a query.');
+    if (request.type === 'exportCopy') {
+      if (!editingCopy) throw new Error('Open an editable copy first.');
+      const bytes = sqlite3Runtime.capi.sqlite3_js_db_export(db.pointer).buffer as ArrayBuffer;
+      self.postMessage({ type: 'copy', requestId: request.requestId, epoch: request.epoch, bytes } satisfies WorkerResponse, { transfer: [bytes] });
+      return;
+    }
     if (request.type === 'details') {
       const details = readCatalogDetails(request.tableName);
       post({ type: 'details', requestId: request.requestId, epoch: request.epoch, details });
@@ -74,25 +97,31 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (new TextEncoder().encode(trimmed).byteLength > MAX_QUERY_BYTES) {
       throw new Error('That query is larger than the 1 MB limit.');
     }
-    if (!/^select\b/i.test(trimmed) && !/^with\b/i.test(trimmed) && !/^explain\s+query\s+plan\s+(?:select|with)\b/i.test(trimmed)) {
-      throw new Error('SeeQLite is read-only. Start with SELECT or WITH.');
-    }
+    const readQuery = /^(?:explain\s+query\s+plan\s+)?(?:select|with)\b/i.test(trimmed);
+    const updateQuery = editingCopy && /^(?:explain\s+query\s+plan\s+)?update\b/i.test(trimmed);
+    if (!readQuery && !updateQuery) throw new Error('Statement rejected by read-only or copy policy.');
     assertSingleStatement(sqlite3Runtime, trimmed);
     const stmt = db.prepare(trimmed);
+    const writes = !sqlite3Runtime.capi.sqlite3_stmt_readonly(stmt.pointer) && !sqlite3Runtime.capi.sqlite3_stmt_isexplain(stmt.pointer);
+    let inTransaction = false;
     try {
       if (sqlite3Runtime.capi.sqlite3_bind_parameter_count(stmt.pointer) > 0) {
         throw new Error('Bind parameters are not supported; use literal values in this local editor.');
       }
-      if (!sqlite3Runtime.capi.sqlite3_stmt_readonly(stmt.pointer)) {
+      if (writes && !editingCopy) {
         throw new Error('SeeQLite is read-only. That statement would change the database.');
       }
-      const columns = stmt.getColumnNames().map((name: string) => ({ name }));
+      const columns = (stmt.columnCount ? stmt.getColumnNames() : []).map((name: string) => ({ name }));
       if (columns.length > MAX_RESULT_COLUMNS) throw new Error('That result exceeds the 250-column browser limit.');
       const rows: QueryValue[][] = [];
       let truncated = false;
       let truncationReason: 'row-limit' | 'cell-limit' | 'byte-limit' | undefined;
       let resultBytes = 0;
       queryDeadline = Date.now() + QUERY_DEADLINE_MS;
+      if (writes) {
+        transactionControl('BEGIN');
+        inTransaction = true;
+      }
       while (stmt.step()) {
         if (rows.length === MAX_RESULT_ROWS) {
           truncated = true;
@@ -114,10 +143,20 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         rows.push(row);
         resultBytes += rowBytes;
       }
-      post({ type: 'result', requestId: request.requestId, epoch: request.epoch, result: { columns, rows, returnedRows: rows.length, truncated, ...(truncationReason ? { truncationReason } : {}) } });
+      let changedRows: number | undefined;
+      if (writes) {
+        if (truncated) while (stmt.step()) { /* Finish RETURNING before committing. */ }
+        changedRows = db.changes();
+        stmt.reset();
+        transactionControl('COMMIT');
+        inTransaction = false;
+      }
+      post({ type: 'result', requestId: request.requestId, epoch: request.epoch, result: { changedRows, columns, rows, returnedRows: rows.length, truncated, ...(truncationReason ? { truncationReason } : {}) } });
     } finally {
       queryDeadline = 0;
-      stmt.finalize();
+      try { stmt.finalize(); } finally {
+        if (inTransaction && sqlite3Runtime.capi.sqlite3_get_autocommit(db.pointer) === 0) transactionControl('ROLLBACK');
+      }
     }
   } catch (error) {
     if (request.type === 'open' && sqlite3Runtime) disposeDatabase(sqlite3Runtime);
@@ -136,10 +175,15 @@ async function initializeSqliteRuntime() {
   throw new Error(SQLITE_RUNTIME_LOAD_ERROR);
 }
 
-function configureReadOnly(sqlite3: any) {
+function transactionControl(sql: 'BEGIN' | 'COMMIT' | 'ROLLBACK') {
+  internalTransaction = true;
+  try { db.exec(sql); } finally { internalTransaction = false; }
+}
+
+function configureAuthorization(sqlite3: any) {
   if (!db) throw new Error('SQLite database is not open.');
   const capi = sqlite3.capi;
-  const resultCode = capi.sqlite3_set_authorizer(db.pointer, readOnlyAuthorizer, 0);
+  const resultCode = capi.sqlite3_set_authorizer(db.pointer, statementAuthorizer, 0);
   if (resultCode !== capi.SQLITE_OK) throw new Error('SQLite could not apply its read-only policy.');
   const limits: Array<[number, number]> = [
     [capi.SQLITE_LIMIT_SQL_LENGTH, MAX_QUERY_BYTES],
@@ -162,9 +206,11 @@ function queryProgressHandler(_cbArg: number) {
   return queryDeadline > 0 && Date.now() >= queryDeadline ? 1 : 0;
 }
 
-function readOnlyAuthorizer(_cbArg: number, actionCode: number, arg1: string | 0, arg2: string | 0) {
+function statementAuthorizer(_cbArg: number, actionCode: number, arg1: string | 0, arg2: string | 0, schema: string | 0, source: string | 0) {
   if (!sqlite3Runtime) return 1;
   const capi = sqlite3Runtime.capi;
+  if (internalTransaction && actionCode === capi.SQLITE_TRANSACTION) return capi.SQLITE_OK;
+  if (editingCopy && actionCode === capi.SQLITE_UPDATE && schema === 'main' && !source && writableTables.has(String(arg1))) return capi.SQLITE_OK;
   if (actionCode === capi.SQLITE_READ || actionCode === capi.SQLITE_SELECT || actionCode === capi.SQLITE_RECURSIVE) return capi.SQLITE_OK;
   if (actionCode === capi.SQLITE_FUNCTION) {
     const functionName = `${arg1 || ''} ${arg2 || ''}`.toLowerCase();
@@ -196,11 +242,14 @@ function toUserError(error: unknown, requestType: WorkerRequest['type']) {
     if (message.includes('limit') || message.includes('too many')) return 'That object has too much metadata for the browser detail limit.';
     return 'This object’s index details could not be loaded.';
   }
-  if (message.includes('one read-only statement')) return 'Run one read-only statement at a time.';
+  if (requestType === 'exportCopy') return 'The SQLite copy could not be downloaded.';
+  if (editingCopy && resultCode !== undefined && (resultCode & 0xff) === sqlite3Runtime?.capi.SQLITE_CONSTRAINT) return 'Update rolled back because it violates a database constraint.';
+  if (editingCopy && (resultCode === sqlite3Runtime?.capi.SQLITE_AUTH || message.includes('read-only'))) return 'Edit a copy allows SELECT and UPDATE on ordinary tables.';
+  if (message.includes('one statement at a time')) return editingCopy ? 'Run one statement at a time.' : 'Run one read-only statement at a time.';
   if (message.includes('bind parameters are not supported')) return 'Bind parameters are not supported; use literal values in this local editor.';
   if (resultCode === sqlite3Runtime?.capi.SQLITE_AUTH) return 'That statement was rejected by SeeQLite’s read-only policy.';
   if (resultCode === sqlite3Runtime?.capi.SQLITE_INTERRUPT) return 'That query exceeded SeeQLite’s 30-second safety deadline.';
-  if (message.includes('one read-only statement') || message.includes('start with select') || message.includes('read-only') || message.includes('not authorized') || message.includes('readonly')) {
+  if (message.includes('read-only') || message.includes('not authorized') || message.includes('readonly')) {
     return 'That statement was rejected by SeeQLite’s read-only policy.';
   }
   if (message.includes('larger than') || message.includes('limit') || message.includes('too many')) {
@@ -424,7 +473,7 @@ function assertSingleStatement(sqlite3: any, sql: string) {
     statementPointer = wasm.peekPtr(statementOutput);
     const tailPointer = wasm.peekPtr(tailOutput);
     const tail = tailPointer ? wasm.cstrToJs(tailPointer) ?? '' : '';
-    if (tail.trim()) throw new Error('Run one read-only statement at a time.');
+    if (tail.trim()) throw new Error('Run one statement at a time.');
   } finally {
     if (statementPointer) capi.sqlite3_finalize(statementPointer);
     wasm.scopedAllocPop(stack);
