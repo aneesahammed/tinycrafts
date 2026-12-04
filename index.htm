@@ -643,6 +643,9 @@
         font-size: 11px;
         letter-spacing: 0.08em;
         line-height: 1.8;
+        /* The support email is one unbreakable word: at 200% zoom it must
+           wrap inside the column, not scroll the page sideways. */
+        overflow-wrap: anywhere;
       }
 
       .signoff a {
