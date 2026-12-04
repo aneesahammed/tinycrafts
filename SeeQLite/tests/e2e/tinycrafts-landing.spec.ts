@@ -13,90 +13,69 @@ const viewports = [
   { name: 'wide', width: 1440, height: 900 },
 ] as const;
 
-const existingSpecimens = [
+const seeqlite = {
+  href: 'seeqlite/',
+  name: 'Open SeeQLite, browser-only SQLite explorer',
+  title: 'SeeQLite',
+  caption: 'browser-only SQLite explorer',
+  blurb:
+    'Open a local SQLite file, inspect schema and declared relationships, run read-only SQL, and export displayed results. Your database stays in the browser.',
+  tags: ['sqlite', 'browser-only', 'read-only'],
+  domain: 'tinycrafts.ai/seeqlite',
+} as const;
+
+// Every catalogue card in page order. SeeQLite is fifth; the other cards must stay as shipped.
+const catalogue = [
   {
     href: 'https://sentinel.tinycrafts.ai',
     name: 'Open sentinel, log-tail error tracker',
     title: 'sentinel',
-    ordinal: 'No. 01',
     caption: 'log-tail error tracker',
     blurb:
       'Error tracking that reads the logs you already write. No SDK to install, no third-party cloud - point it at a file and it surfaces what broke.',
-    tags: ['no-sdk', 'self-host', 'live'],
+    tags: ['no-sdk', 'self-host'],
   },
   {
+    // An article, not a link: its title link stretches over the card beside a changelog link.
+    titleLink: true,
     href: 'markv/',
     name: 'Open markV, browser-only markdown viewer',
     title: 'markV',
-    ordinal: 'No. 02',
     caption: 'browser-only markdown viewer',
     blurb:
-      'Drag-and-drop Markdown viewer with Mermaid diagrams, reading mode, and document insights. Pure browser - your files never leave the page.',
-    tags: ['browser-only', 'mermaid', 'live'],
-  },
-  {
-    href: 'dataduck/',
-    name: 'Open DataDuck, browser-only Parquet and CSV viewer',
-    title: 'DataDuck',
-    ordinal: 'No. 03',
-    caption: 'browser-only data viewer',
-    blurb:
-      'Open local Parquet and CSV files, inspect schema, run SQL, and export results. DuckDB-WASM does the work in the browser - no upload path.',
-    tags: ['parquet', 'csv', 'duckdb-wasm', 'live'],
-  },
-  {
-    href: 'https://shotbar.tinycrafts.ai',
-    name: 'Open ShotBar, fast menu bar screenshots for macOS',
-    title: 'ShotBar',
-    ordinal: 'No. 04',
-    caption: 'menu-bar screenshots for macOS',
-    blurb:
-      'Capture selection, active window, or full screen from the menu bar with simple F-key shortcuts. Signed, notarized, sandboxed, and built for sharp Retina output.',
-    tags: ['macos', 'screenshots', 'menu-bar', 'live'],
-  },
-  {
-    href: 'pichub/',
-    name: 'Open PicHub, image to public URL tool',
-    title: 'PicHub',
-    ordinal: 'No. 05',
-    caption: 'image to public URL via your repo',
-    blurb:
-      'Drop an image, get a public URL. Uploads straight to your own GitHub repo with a fine-grained token - browser only, nothing routes through a third-party.',
-    tags: ['github', 'browser-only', 'live'],
+      'Calm, drag-and-drop Markdown reader with Mermaid diagrams, an outline that follows you, and six reading palettes. Files stay in your browser. Optional AI with your own Groq or OpenRouter key sends excerpts; Ollama stays on your machine. Built with WCAG 2.2 AA in mind.',
+    tags: ['browser-only', 'mermaid'],
   },
   {
     href: 'https://chronicle.tinycrafts.ai/',
     name: 'Open Chronicle, daily AI signal filter',
     title: 'Chronicle',
-    ordinal: 'No. 06',
     caption: 'daily AI signal filter',
     blurb:
       'Daily AI/ML links clustered, classified, and ranked for builders. Hacker News stays in the mix, while repeated hype and low-signal coverage gets pushed down.',
-    tags: ['ai', 'hacker-news', 'daily', 'live'],
+    tags: ['ai', 'hacker-news', 'daily'],
   },
+  {
+    href: 'dataduck/',
+    name: 'Open DataDuck, browser-only Parquet and CSV viewer',
+    title: 'DataDuck',
+    caption: 'browser-only data viewer',
+    blurb:
+      'Open local Parquet and CSV files, inspect schema, run SQL, and export results. DuckDB-WASM does the work in the browser. The optional AI analyst uses your own Claude or Groq key and sees column stats, not your file.',
+    tags: ['parquet', 'csv', 'duckdb-wasm'],
+  },
+  seeqlite,
   {
     href: 'pagecrumb/',
     name: 'Open Pagecrumb, clean transcript and page Markdown copier',
     title: 'Pagecrumb',
-    ordinal: 'No. 07',
     caption: 'clean transcript and page Markdown copier',
     blurb:
       'Copy YouTube transcripts and readable web pages as clean Markdown. No account, no sync service, no AI key - just copy the source you need.',
-    tags: ['chrome', 'markdown', 'copy-only', 'live'],
+    tags: ['chrome', 'markdown', 'copy-only'],
   },
 ] as const;
-
-const seeqlite = {
-  href: 'seeqlite/',
-  name: 'Open SeeQLite, browser-only SQLite explorer',
-  title: 'SeeQLite',
-  ordinal: 'No. 08',
-  caption: 'browser-only SQLite explorer',
-  blurb:
-    'Open a local SQLite file, inspect schema and declared relationships, run read-only SQL, and export displayed results. Your database stays in the browser.',
-  tags: ['sqlite', 'browser-only', 'read-only', 'live'],
-  domain: 'tinycrafts.ai/seeqlite',
-} as const;
+const markv = catalogue[1];
 
 let server: Server;
 let landingOrigin: string;
@@ -145,37 +124,28 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('tinycrafts-theme', 'light'));
 });
 
-test('renders SeeQLite as the exact eighth specimen without changing No. 01–07', async ({ page }) => {
+test('renders SeeQLite as the fifth of six specimens without changing the other cards', async ({ page }) => {
   await openLanding(page, { width: 1440, height: 900 });
 
-  await expect(page.getByText('Specimens - 08 shipped', { exact: true })).toBeVisible();
-  const cards = page.locator('a.specimen');
-  await expect(cards).toHaveCount(8);
+  const cards = page.locator('.catalogue > .specimen');
+  await expect(cards).toHaveCount(catalogue.length);
 
-  for (const [index, expected] of existingSpecimens.entries()) {
+  for (const [index, expected] of catalogue.entries()) {
     const card = cards.nth(index);
-    await expect(card).toHaveAttribute('href', expected.href);
-    await expect(card).toHaveAttribute('aria-label', expected.name);
-    await expect(card.locator('.num')).toHaveText(expected.ordinal);
+    const link = 'titleLink' in expected ? card.locator('h2 > a.specimen-link') : card;
+    await expect(link).toHaveAttribute('href', expected.href);
+    await expect(link).toHaveAttribute('aria-label', expected.name);
     await expect(card.locator('h2')).toHaveText(expected.title);
     await expect(card.locator('.caption')).toHaveText(expected.caption);
     await expect(card.locator('.blurb')).toHaveText(expected.blurb);
     await expect(card.locator('.tag')).toHaveText(expected.tags);
   }
 
-  const card = cards.nth(7);
-  await expect(card).toHaveAttribute('href', seeqlite.href);
-  await expect(card).toHaveAttribute('aria-label', seeqlite.name);
+  const card = cards.nth(catalogue.indexOf(seeqlite));
   await expect(card.locator('.glyph')).toHaveText('Sq');
-  await expect(card.locator('.num')).toHaveText(seeqlite.ordinal);
-  await expect(card.locator('h2')).toHaveText(seeqlite.title);
   await expect(card.locator('h2')).toHaveAttribute('translate', 'no');
-  await expect(card.locator('.caption')).toHaveText(seeqlite.caption);
-  await expect(card.locator('.blurb')).toHaveText(seeqlite.blurb);
-  await expect(card.locator('.tag')).toHaveText(seeqlite.tags);
   await expect(card.locator('.open-chip')).toContainText('open');
   await expect(card.locator('.domain')).toHaveText(seeqlite.domain);
-  await expect(cards.nth(6).locator('.num')).toHaveText('No. 07');
 
   await card.focus();
   await expect(card).toBeFocused();
@@ -223,7 +193,7 @@ for (const view of ['list', 'grid'] as const) {
         !document.documentElement.matches(':active-view-transition')
       ));
 
-      const card = page.locator('article.specimen').filter({ has: page.getByRole('link', { name: existingSpecimens[1].name }) });
+      const card = page.locator('article.specimen').filter({ has: page.getByRole('link', { name: markv.name }) });
       const arrow = card.locator('.open-chip > span');
       await arrow.scrollIntoViewIfNeeded();
       const box = await arrow.boundingBox();
@@ -268,7 +238,8 @@ test('captures full-page light and dark catalogue snapshots', async ({ page, bro
       if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark theme' }).click();
       await expect(page.getByRole('link', { name: seeqlite.name })).toBeVisible();
       await page.mouse.move(0, 0);
-      await expect(await page.screenshot({ fullPage: true })).toMatchSnapshot(`landing-${theme}-${viewport.name}.png`);
+      // The theme swap fades colours over 0.15s; capture the settled theme, not a frame mid-fade.
+      await expect(await page.screenshot({ fullPage: true, animations: 'disabled' })).toMatchSnapshot(`landing-${theme}-${viewport.name}.png`);
     }
   }
 });
