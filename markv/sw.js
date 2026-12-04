@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v82";
+const CACHE_VERSION = "v83";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
@@ -23,7 +23,7 @@ const SHELL_ASSETS = [
   "./assets/ai-help.js?v=1",
   "./assets/visual-block-menu.js?v=17",
   "./assets/pwa.js?v=2",
-  "./assets/welcome.js?v=8",
+  "./assets/welcome.js?v=9",
   "./assets/welcome.css?v=6",
   "./assets/welcome.md?v=3",
   "./assets/sample-developer.md",

@@ -121,7 +121,7 @@
     const out = Object.create(null);
     const needed = new Set();
     ids.forEach((guideId) => {
-      if (guideId === "files") needed.add("libraryToggleBtn");
+      if (guideId === "files") needed.add("libraryRailToggle");
       else if (guideId === "aa") {
         needed.add("readingToggleBtn");
         needed.add("mvMoreBtn");
@@ -140,7 +140,7 @@
   // Where each guide's box goes; null hides it (no room or no target).
   const place = {
     files(_g, rects, scale) {
-      const r = rects.libraryToggleBtn;
+      const r = rects.libraryRailToggle;
       return r && { x: r.left + r.width / 2 - 22 * scale, y: r.bottom - 4 };
     },
     aa(g, rects, scale) {
