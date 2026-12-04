@@ -106,6 +106,23 @@ async function main() {
   }
   ok("hand-drawn guides remain visible and inside narrow and wide windows");
 
+  // The docked Files rail narrows the bar but not the window.
+  for (const width of [1440, 1180, 1024]) {
+    await browse("viewport", width + "x1000");
+    await js("if(!document.body.classList.contains('library-open'))document.getElementById('libraryRailToggle').click(); return true;");
+    await delay(700);
+    const bar = await js(`
+      const search=document.getElementById('paletteShortcutHint').getBoundingClientRect();
+      const start=document.querySelector('.tb-start').getBoundingClientRect();
+      const modes=document.querySelector('.mode-segment').getBoundingClientRect();
+      return {left:search.left-start.right,right:modes.left-search.right};
+    `);
+    assert.ok(bar.left >= 0 && bar.right >= 0, "search overlaps the toolbar at " + width + ": " + JSON.stringify(bar));
+  }
+  await js("document.getElementById('libraryCloseBtn').click(); return true;");
+  await waitFor("!document.body.classList.contains('library-open')", "Files rail closed");
+  ok("the toolbar search never overlaps its neighbours with the Files rail docked");
+
   await browse("viewport", "375x812");
   const mobile = await js("return {copy:document.getElementById('preview').textContent, overflow:document.documentElement.scrollWidth>innerWidth};");
   assert.ok(mobile.copy.includes("More → Aa"));
@@ -192,6 +209,30 @@ async function main() {
   await browse("reload");
   await waitFor("document.getElementById('editor').value === '# Recover my draft' && !document.documentElement.classList.contains('is-welcome')", "returning draft");
   ok("New entry starts blank and a returning draft takes precedence over welcome");
+
+  // The HTML preview is a frame: a click in it never reaches this page.
+  await js(`const f=document.createElement('iframe');f.id='frameClickProbe';f.src='html-preview.html';
+    f.style.cssText='position:fixed;left:40%;top:40%;width:240px;height:160px;z-index:2147483647';
+    document.body.append(f);await new Promise(r=>f.onload=r);return true;`);
+  await browse("click", "#toolbarMenuBtn");
+  await waitFor("!document.getElementById('toolbarMenu').hidden", "open ⋯ menu");
+  await browse("click", "#frameClickProbe");
+  await waitFor("document.getElementById('toolbarMenu').hidden", "⋯ menu closed by a click in a frame");
+  await js("document.getElementById('frameClickProbe').remove(); return true;");
+  ok("a click inside the HTML preview frame closes the ⋯ menu");
+
+  // Nothing listens on port 9, so the mindmap ends on its AI error card.
+  await js(`const e=document.getElementById('ollamaEndpoint');e.value='http://127.0.0.1:9';
+    const p=document.getElementById('llmProvider');p.value='ollama';p.dispatchEvent(new Event('change',{bubbles:true}));
+    const ed=document.getElementById('editor');ed.value='# Plan\\n\\n'+'Growth depends on retention and pricing. '.repeat(20);
+    ed.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('mindmapBtn').click();return true;`);
+  await waitFor("document.querySelector('#mindmapError .ai-help__btn:not(.is-primary)')", "mindmap AI error card");
+  await browse("click", "#mindmapError .ai-help__btn:not(.is-primary)");
+  await waitFor("document.getElementById('globalSettingsDrawer').classList.contains('is-open')", "settings opened from the mindmap error");
+  await browse("press", "Escape");
+  await waitFor("!document.getElementById('globalSettingsDrawer').classList.contains('is-open')", "settings closed");
+  await browse("click", "#mindmapCloseBtn");
+  ok("the mindmap error card's Change provider button opens Settings");
 
   await js("await window.MarkVCommandPaletteHost.getItems().find(c=>c.id==='command:welcome').run();await window.markvPWAHooks.flushPendingWrites(); return true;");
   await waitFor("document.documentElement.classList.contains('is-welcome')", "reopened welcome");

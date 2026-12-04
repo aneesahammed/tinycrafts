@@ -13,6 +13,9 @@
  *    bar and the reader dock away; scrolling up, reaching the end, or
  *    moving the pointer to the top/bottom edge brings them back. Never
  *    hides while something in the chrome is open or focused.
+ *
+ * 3. Frame clicks. A click inside the HTML preview frame counts as an
+ *    outside click for every menu and panel on this page.
  */
 (function () {
   "use strict";
@@ -214,9 +217,22 @@
     }).observe(body, { attributes: true, attributeFilter: ["class"] });
   }
 
+  // A click inside a frame (the HTML preview) never reaches this page's
+  // pointerdown listeners, so menus and panels that close on an outside
+  // click stayed open. The click moves focus into the frame and blurs this
+  // window: replay it as a pointerdown on the frame element itself.
+  function initFrameClicks() {
+    window.addEventListener("blur", function () {
+      const frame = document.activeElement;
+      if (!frame || frame.tagName !== "IFRAME") return;
+      frame.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    });
+  }
+
   function init() {
     initMenu();
     initScrollChrome();
+    initFrameClicks();
   }
 
   if (document.readyState === "loading") {

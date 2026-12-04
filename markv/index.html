@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-eW/ilSh2IzzqojmLi6nXBtCqGIilLFX3BLxDhOPXYmM=' 'sha256-6/qzCPYaMJmJzYRx2N2KSZ1yDxiKn3OVzrR93dhJcuY=' 'sha256-OqTI5hOqtorLsR3dzISWAD4555Gqi72Gdph0cm8yV/g=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-JUhhqxJmtDnY5lBJdThTYJqFuZ0WnRbAnctiQqjtFQQ='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-7afU177TYfMV6sj6OUx6GUnqAY3fojE8GF0X5WGABJI=' 'sha256-6/qzCPYaMJmJzYRx2N2KSZ1yDxiKn3OVzrR93dhJcuY=' 'sha256-OqTI5hOqtorLsR3dzISWAD4555Gqi72Gdph0cm8yV/g=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-JUhhqxJmtDnY5lBJdThTYJqFuZ0WnRbAnctiQqjtFQQ='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -8446,6 +8446,9 @@
         column-gap: 16px;
         min-height: 52px;
         padding: 8px 14px 8px 12px;
+        /* The search sizes by the bar, not the window: a docked Files
+           rail or chat panel narrows the bar but not the window. */
+        container: mv-toolbar / inline-size;
       }
       .tb-start,
       .tb-end {
@@ -8915,9 +8918,9 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        /* Scales with the window and keeps its label; the side columns
+        /* Scales with the bar and keeps its label; the side columns
            absorb the rest. */
-        width: clamp(200px, 30vw, 360px);
+        width: clamp(200px, 30cqi, 360px);
         height: var(--tb-control-h);
         padding: 0 6px 0 11px;
         font: 400 13px/1 var(--font-sans);
@@ -9222,14 +9225,16 @@
           display: none;
         }
       }
-      @media (max-width: 768px) {
+      @container mv-toolbar (max-width: 768px) {
         .tb-search {
-          width: clamp(44px, 24vw, 200px);
+          width: clamp(44px, 24cqi, 200px);
           padding: 0 12px;
         }
         .tb-search__kbd {
           display: none;
         }
+      }
+      @media (max-width: 768px) {
         /* The bar has room for the app name in the empty state. */
         .toolbar .brand-name:not(.is-file):not(.is-untitled):not([hidden]) {
           display: block;
@@ -16445,7 +16450,13 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           // Drag to pan (only when starting on empty space, not on a node).
           stage.addEventListener("pointerdown", (event) => {
             if (event.target.closest(".mm-node")) return;
-            if (event.target.closest(".mindmap-search, .mindmap-inspector"))
+            // Capturing the pointer would send the click to the stage, so
+            // buttons inside it (the error card's) would never fire.
+            if (
+              event.target.closest(
+                ".mindmap-search, .mindmap-inspector, #mindmapError, button, a, input, select, textarea",
+              )
+            )
               return;
             mindmapState.isPanning = true;
             mindmapState.panStartX = event.clientX;
@@ -24177,7 +24188,7 @@ Return JSON only.`;
           } else if (!persistentSupported && importSupported) {
             els.librarySupportedNote.hidden = false;
             els.librarySupportedNote.textContent =
-              "This browser imports a folder snapshot rather than keeping a live folder connection, so folder images and pasting images aren't available.";
+              "This browser imports a folder snapshot rather than keeping a live folder connection, so folder images and pasting images aren't available. Your browser may call this an upload; the files stay on this device.";
           } else {
             els.librarySupportedNote.hidden = true;
             els.librarySupportedNote.textContent = "";
@@ -36423,7 +36434,7 @@ Return JSON only.`;
          bottom sheet ("⋯ More") so the mobile header collapses to one row. -->
     <script src="assets/toolbar-mobile.js?v=3"></script>
     <!-- ⋯ actions menu + scroll-aware top bar and reader dock. -->
-    <script src="assets/toolbar-chrome.js?v=1"></script>
+    <script src="assets/toolbar-chrome.js?v=2"></script>
     <!-- The What's new gift and its dot. -->
     <script src="assets/whats-new.js?v=1"></script>
   </body>

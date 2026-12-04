@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v84";
+const CACHE_VERSION = "v85";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
@@ -29,7 +29,7 @@ const SHELL_ASSETS = [
   "./assets/sample-developer.md",
   "./assets/toolbar-sync.js?v=3",
   "./assets/toolbar-mobile.js?v=3",
-  "./assets/toolbar-chrome.js?v=1",
+  "./assets/toolbar-chrome.js?v=2",
   "./assets/whats-new.js?v=1",
   "./assets/fonts/charis-sil/charis-sil-400-latin.woff2",
   "./assets/fonts/charis-sil/charis-sil-400-italic-latin.woff2",
