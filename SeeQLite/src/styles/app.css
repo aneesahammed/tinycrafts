@@ -38,7 +38,7 @@ code, pre, kbd { font-feature-settings: 'calt', 'zero'; }
 .app-header { flex: none; display: flex; align-items: center; gap: 12px; height: var(--ds-title-bar-height); padding: 0 10px 0 12px; }
 .brand { display: flex; align-items: center; gap: 9px; flex: none; margin-right: 4px; padding: 4px 6px 4px 4px; border-radius: var(--ds-radius-md); color: inherit; text-decoration: none; transition: background-color var(--ds-duration-fast) var(--ds-easing-standard); }
 .brand:hover { background: var(--ds-gray-a3); }
-.brand-mark { display: block; width: 26px; height: 26px; border-radius: 7px; }
+.brand-mark { display: block; width: 26px; height: 26px; border-radius: 7px; box-shadow: var(--ds-shadow-border); }
 .brand strong { display: block; font-size: var(--ds-text-md); font-weight: var(--ds-weight-xxxl); letter-spacing: -0.01em; line-height: 1.25; }
 .brand small { display: block; color: var(--ds-gray-10); font-size: var(--ds-text-xs); line-height: 1.3; }
 

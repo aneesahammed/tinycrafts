@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SeeQLite">
-  <rect width="64" height="64" rx="10" fill="#3867e8"/>
-  <path d="M16 18h32v8H16zm0 14h22v8H16zm0 14h32v8H16z" fill="#fffdfa"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SeeQLite">
+  <rect width="512" height="512" fill="#161616"/>
+  <path fill="#fafaf9" fill-rule="evenodd" d="M208 112H284A96 96 0 0 1 380 208V284A96 96 0 0 1 284 380H208A96 96 0 0 1 112 284V208A96 96 0 0 1 208 112ZM210 160H282A50 50 0 0 1 332 210V282A50 50 0 0 1 282 332H210A50 50 0 0 1 160 282V210A50 50 0 0 1 210 160Z"/>
+  <path d="M300 300 380 380" stroke="#161616" stroke-width="80" stroke-linecap="round"/>
+  <path d="M300 300 380 380" stroke="#2f6bff" stroke-width="48" stroke-linecap="round"/>
 </svg>
