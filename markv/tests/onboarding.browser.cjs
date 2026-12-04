@@ -189,6 +189,30 @@ async function main() {
   assert.equal(printed.sourceButtons, 4);
   ok("PDF preparation removes onboarding UI while preserving the document and diagram");
 
+  // A stand-in clipboard: a headless page can't read the real one back.
+  await js(`window.__copied=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async items=>{
+    const out={};for(const t of items[0].types)out[t]=await (await items[0].getType(t)).text();window.__copied.push(out);}}});return true;`);
+  await browse("click", "#toolbarMenuBtn");
+  await browse("click", '[data-proxy="copyMarkdownBtn"]');
+  await waitFor("window.__copied.length === 1", "Markdown copied");
+  await js("document.getElementById('modeToggleBtn').click(); return true;");
+  await waitFor("document.body.classList.contains('edit-mode-active')", "Edit mode");
+  await browse("click", "#toolbarMenuBtn");
+  await browse("click", '[data-proxy="copyRichBtn"]');
+  await waitFor("window.__copied.length === 2 && document.body.classList.contains('edit-mode-active')", "Copy done, back in Edit");
+  const copied = await js(`return {list:window.__copied,md:document.getElementById('editor').value};`);
+  assert.deepEqual(Object.keys(copied.list[0]), ["text/plain"]);
+  assert.equal(copied.list[0]["text/plain"], copied.md);
+  // Copy is what you see; only Copy as Markdown carries the syntax.
+  assert.match(copied.list[1]["text/plain"], /^Welcome to MarkV\n/);
+  assert.doesNotMatch(copied.list[1]["text/plain"], /^#|\*\*|`/m);
+  assert.match(copied.list[1]["text/html"], /<h1[^>]*>[\s\S]*Welcome to MarkV/);
+  assert.match(copied.list[1]["text/html"], /<svg/);
+  assert.doesNotMatch(copied.list[1]["text/html"], /data-welcome-ui|"welcome-underline"|code-chrome/);
+  await js("document.getElementById('modeToggleBtn').click(); return true;");
+  await waitFor("!document.body.classList.contains('edit-mode-active')", "back to Read");
+  ok("Copy and Copy as Markdown put the whole document on the clipboard");
+
   const race = await js(`
     const fetchOriginal=window.fetch.bind(window);let finish;
     window.fetch=(url,...args)=>String(url).includes('sample-developer.md')?

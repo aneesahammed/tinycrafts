@@ -36,9 +36,9 @@ function extractBlock(source, needle) {
 
 test("export assets are loaded and precached", () => {
   assert.match(html, /assets\/export-core\.js\?v=4/);
-  assert.match(html, /assets\/export-host\.js\?v=11/);
+  assert.match(html, /assets\/export-host\.js\?v=12/);
   assert.match(sw, /\.\/assets\/export-core\.js\?v=4/);
-  assert.match(sw, /\.\/assets\/export-host\.js\?v=11/);
+  assert.match(sw, /\.\/assets\/export-host\.js\?v=12/);
 });
 
 test("toolbar exposes one export popover with direct pdf and markdown actions", () => {
@@ -48,6 +48,10 @@ test("toolbar exposes one export popover with direct pdf and markdown actions", 
   assert.match(html, /id="exportMarkdownBtn"/);
   assert.match(html, /id="exportHtmlBtn"/);
   assert.match(html, /data-proxy="exportHtmlBtn"/);
+  assert.match(html, /id="copyMarkdownBtn"/);
+  assert.match(html, /id="copyRichBtn"/);
+  assert.match(html, /data-proxy="copyMarkdownBtn"/);
+  assert.match(html, /data-proxy="copyRichBtn"/);
   assert.match(html, /data-mv-overflow-section="File"/);
 });
 

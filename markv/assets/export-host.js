@@ -112,7 +112,53 @@
       pdfButton: document.getElementById("exportPdfBtn"),
       markdownButton: document.getElementById("exportMarkdownBtn"),
       htmlButton: document.getElementById("exportHtmlBtn"),
+      copyMarkdownButton: document.getElementById("copyMarkdownBtn"),
+      copyRichButton: document.getElementById("copyRichBtn"),
     };
+  }
+
+  // Writes several formats in one clipboard entry. Values may be promises:
+  // the write has to start inside the click (Safari insists), but the HTML
+  // is ready only after the preview settles. Without ClipboardItem, a copy
+  // event carries the same formats.
+  async function writeClipboard(formats) {
+    const types = Object.keys(formats);
+    if (
+      window.isSecureContext &&
+      typeof window.ClipboardItem === "function" &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.write === "function"
+    ) {
+      const data = {};
+      types.forEach(function (type) {
+        data[type] = Promise.resolve(formats[type]).then(function (text) {
+          return new Blob([text], { type: type });
+        });
+      });
+      try {
+        await navigator.clipboard.write([new window.ClipboardItem(data)]);
+        return true;
+      } catch (_error) {}
+    }
+    const values = await Promise.all(types.map(function (type) {
+      return formats[type];
+    }));
+    let copied = false;
+    function onCopy(event) {
+      types.forEach(function (type, index) {
+        event.clipboardData.setData(type, values[index]);
+      });
+      event.preventDefault();
+      copied = true;
+    }
+    document.addEventListener("copy", onCopy, true);
+    try {
+      document.execCommand("copy");
+    } catch (_error) {
+    } finally {
+      document.removeEventListener("copy", onCopy, true);
+    }
+    return copied;
   }
 
   function captureRestoreState(env) {
@@ -378,12 +424,16 @@
       setElementDisabled(el.pdfButton, disabled);
       setElementDisabled(el.markdownButton, disabled);
       setElementDisabled(el.htmlButton, disabled);
+      setElementDisabled(el.copyMarkdownButton, disabled);
+      setElementDisabled(el.copyRichButton, disabled);
       [
         el.button,
         el.caret,
         el.pdfButton,
         el.markdownButton,
         el.htmlButton,
+        el.copyMarkdownButton,
+        el.copyRichButton,
       ]
         .filter(Boolean)
         .forEach(function (element) {
@@ -477,6 +527,90 @@
       return true;
     }
 
+    function libraryImage(url) {
+      return typeof source.getLibraryImageFile === "function"
+        ? source.getLibraryImageFile(url)
+        : null;
+    }
+
+    function canCopy() {
+      if (host.busy) {
+        setStatus(source, "Export is already in progress.", { announce: true });
+        return false;
+      }
+      if (!/\S/.test(getMarkdown(source))) {
+        setStatus(source, "Add markdown content before copying.", {
+          announce: true,
+        });
+        return false;
+      }
+      return true;
+    }
+
+    function reportCopy(copied, what) {
+      setStatus(
+        source,
+        copied
+          ? "Copied " + what + "."
+          : "Copy failed. Your browser blocked the clipboard.",
+        { announce: true, kind: copied ? undefined : "error" },
+      );
+      return copied;
+    }
+
+    async function copyMarkdown() {
+      if (!canCopy()) return false;
+      const markdown = getMarkdown(source);
+      hidePanel({ restoreFocus: true });
+      return reportCopy(
+        await writeClipboard({ "text/plain": markdown }),
+        "the Markdown",
+      );
+    }
+
+    // innerText needs layout, so the copy is read off-screen. Diagrams are
+    // dropped: their labels would come out as loose words.
+    function readableText(article) {
+      const holder = article.cloneNode(true);
+      holder.querySelectorAll("svg").forEach(function (svg) {
+        svg.remove();
+      });
+      holder.style.cssText = "position:fixed;left:-10000px;top:0;width:720px";
+      document.body.appendChild(holder);
+      const text = holder.innerText.replace(/\n{3,}/g, "\n\n").trim();
+      holder.remove();
+      return text;
+    }
+
+    // What you see: formatted where HTML pastes (Docs, Notion, email), the
+    // readable text elsewhere. Copy as Markdown is the one with syntax.
+    async function copyRichText() {
+      const core = getCore();
+      if (!core || !canCopy()) return false;
+      const restore = captureRestoreState(source);
+      hidePanel({ restoreFocus: true });
+      setBusy(true);
+      const page = (async function () {
+        try {
+          await preparePreview(source);
+          const article = cloneDocumentArticle(source);
+          await core.inlineBlobImages(article, libraryImage, readAsDataUrl);
+          return { html: article.innerHTML, text: readableText(article) };
+        } finally {
+          await restoreState(source, restore);
+          setBusy(false);
+        }
+      })();
+      let copied = false;
+      try {
+        copied = await writeClipboard({
+          "text/html": page.then(function (p) { return p.html; }),
+          "text/plain": page.then(function (p) { return p.text; }),
+        });
+      } catch (_error) {}
+      return reportCopy(copied, "the document");
+    }
+
     async function exportHtml() {
       const core = getCore();
       if (!core) return false;
@@ -498,15 +632,7 @@
       try {
         await preparePreview(source);
         const article = cloneDocumentArticle(source);
-        await core.inlineBlobImages(
-          article,
-          function (url) {
-            return typeof source.getLibraryImageFile === "function"
-              ? source.getLibraryImageFile(url)
-              : null;
-          },
-          readAsDataUrl,
-        );
+        await core.inlineBlobImages(article, libraryImage, readAsDataUrl);
         const styles = collectExportCss();
         const html = core.buildStandaloneHtml({
           title: baseName,
@@ -664,6 +790,14 @@
         });
       }
 
+      // Copying is not an export format, so it leaves the default alone.
+      if (host.elements.copyMarkdownButton) {
+        host.elements.copyMarkdownButton.addEventListener("click", copyMarkdown);
+      }
+      if (host.elements.copyRichButton) {
+        host.elements.copyRichButton.addEventListener("click", copyRichText);
+      }
+
       // Click outside (not on main, not on caret, not in panel) → close.
       document.addEventListener("click", function (event) {
         const panel = host.elements.panel;
@@ -695,6 +829,8 @@
             host.elements.pdfButton,
             host.elements.htmlButton,
             host.elements.markdownButton,
+            host.elements.copyRichButton,
+            host.elements.copyMarkdownButton,
           ].filter(function (el) {
             return el && !el.disabled && !el.hidden;
           });
@@ -715,6 +851,8 @@
     wireEvents();
 
     return {
+      copyMarkdown,
+      copyRichText,
       exportHtml,
       exportMarkdown,
       exportPdf,

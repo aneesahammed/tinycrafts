@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v86";
+const CACHE_VERSION = "v87";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
@@ -18,7 +18,7 @@ const SHELL_ASSETS = [
   "./assets/command-palette.css?v=4",
   "./assets/reader-palettes.js?v=7",
   "./assets/export-core.js?v=4",
-  "./assets/export-host.js?v=11",
+  "./assets/export-host.js?v=12",
   "./assets/csv-sheet.js?v=2",
   "./assets/ai-help.js?v=1",
   "./assets/visual-block-menu.js?v=18",

@@ -1265,6 +1265,11 @@
         letter-spacing: 0.06em;
         color: var(--fg-subtle);
       }
+      .export-option + .export-menu__head {
+        margin-top: 4px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-default);
+      }
       .export-option {
         display: flex;
         align-items: center;
@@ -9618,6 +9623,15 @@
                 <span class="tb-menu__label">Export as Markdown</span>
               </button>
               <div class="tb-menu__sep" role="separator"></div>
+              <button type="button" class="tb-menu__item" role="menuitem" tabindex="-1" data-proxy="copyRichBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5" /><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" /></svg>
+                <span class="tb-menu__label">Copy</span>
+              </button>
+              <button type="button" class="tb-menu__item" role="menuitem" tabindex="-1" data-proxy="copyMarkdownBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5" /><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5M12 12.5h5M12 16h3.5" /></svg>
+                <span class="tb-menu__label">Copy as Markdown</span>
+              </button>
+              <div class="tb-menu__sep" role="separator"></div>
               <button type="button" class="tb-menu__item" role="menuitem" tabindex="-1" data-proxy="changelogLink">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></svg>
                 <span class="tb-menu__label">What's new</span>
@@ -9748,6 +9762,13 @@
                 >
                   <span class="export-option__label">Markdown</span>
                   <span class="export-option__ext">.md</span>
+                </button>
+                <div class="export-menu__head">Copy</div>
+                <button id="copyRichBtn" type="button" class="export-option">
+                  <span class="export-option__label">As shown</span>
+                </button>
+                <button id="copyMarkdownBtn" type="button" class="export-option">
+                  <span class="export-option__label">Markdown</span>
                 </button>
               </div>
             </div>
@@ -11316,7 +11337,7 @@ Drop a .md file anywhere on the page, or open one from Files."
     <script src="assets/command-palette-host.js?v=12"></script>
     <script src="assets/command-palette.js?v=7"></script>
     <script src="assets/export-core.js?v=4"></script>
-    <script src="assets/export-host.js?v=11"></script>
+    <script src="assets/export-host.js?v=12"></script>
     <script src="assets/csv-sheet.js?v=2"></script>
     <script src="assets/ai-help.js?v=1"></script>
     <script src="assets/pwa.js?v=3"></script>
