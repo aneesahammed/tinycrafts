@@ -75,7 +75,17 @@ code, pre, kbd { font-feature-settings: 'calt', 'zero'; }
 .workbench { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--catalog-rail-width, 256px) minmax(0, 1fr) var(--inspector-rail-width, 320px); column-gap: 6px; padding: 1px 6px 3px 0; overflow: hidden; }
 .catalog-rail, .inspector-rail, .work-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .work-main, .inspector-rail { border-radius: var(--ds-radius-xl); background: var(--surface); box-shadow: var(--ds-shadow-sm); }
-.inspector-rail { position: relative; }
+.catalog-rail, .inspector-rail { position: relative; }
+/* Resize edge on each rail's inner side. The grip fades in while the rail is hovered and firms up on the edge itself. */
+.rail-handle { position: absolute; top: 0; bottom: 0; z-index: 2; width: 8px; cursor: col-resize; touch-action: none; }
+.rail-handle-catalog { right: 0; }
+/* The explorer sits on the canvas, so stretch its box across the 6px gap: its edge then meets the workspace border like the inspector's does. */
+.workbench > .catalog-rail { margin-right: -6px; padding-right: 6px; }
+.rail-handle-inspector { left: 0; }
+.rail-handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 32px; border-radius: var(--ds-radius-full); background: var(--ds-gray-a6); translate: -50% -50%; opacity: 0; scale: 1 .7; transition: opacity var(--ds-duration-snap) var(--ds-easing-standard), scale var(--ds-duration-snap) var(--ds-easing-standard), background-color var(--ds-duration-snap) var(--ds-easing-standard); }
+.catalog-rail:hover > .rail-handle::after, .inspector-rail:hover > .rail-handle::after { opacity: 1; scale: 1; }
+.rail-handle:hover::after, .rail-handle:focus-visible::after, [data-resizing] > .rail-handle::after { opacity: 1; scale: 1 1.25; background: var(--ds-gray-a10); }
+.rail-handle:focus-visible { outline-offset: -2px; border-radius: var(--ds-radius-sm); }
 @media (min-width: 900px) {
   .catalog-rail, .inspector-rail { touch-action: pan-y; }
   .inspector-rail.is-collapsed > :not(.inspector-toggle) { display: none; }
@@ -406,6 +416,8 @@ tbody tr:hover td { background: var(--ds-gray-a2); }
   .er-toolbar-actions { gap: 6px; }
 }
 @media (max-width: 899px) {
+  .rail-handle { display: none; }
+  .workbench > .catalog-rail { margin-right: 0; padding-right: 0; }
   .workbench { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(580px, 1fr) auto; row-gap: 6px; padding: 1px 6px 6px; overflow: auto; }
   .catalog-rail { min-height: 244px; }
   .table-list { flex: none; max-height: 222px; }

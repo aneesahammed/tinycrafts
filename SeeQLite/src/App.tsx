@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, DragEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { CSSProperties, DragEvent, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { DatabaseClient } from './engine/database-client';
 import { SQLITE_RUNTIME_LOAD_ERROR } from './engine/protocol';
 import type { Catalog, CatalogDetails, CatalogTable, QueryResult } from './engine/protocol';
@@ -210,15 +210,37 @@ export function App() {
     const resize = railResizeRef.current;
     const workbench = workbenchRef.current;
     if (!resize || resize.pointerId !== event.pointerId || !workbench) return;
-    const otherWidth = resize.side === 'catalog' ? (inspectorCollapsed ? INSPECTOR_COLLAPSED_WIDTH : inspectorRailWidth) : catalogRailWidth;
-    const minimum = resize.side === 'catalog' ? CATALOG_RAIL_MIN_WIDTH : INSPECTOR_RAIL_MIN_WIDTH;
-    const maximum = resize.side === 'catalog' ? CATALOG_RAIL_MAX_WIDTH : INSPECTOR_RAIL_MAX_WIDTH;
-    const availableMaximum = Math.max(minimum, Math.min(maximum, workbench.clientWidth - MIN_WORKSPACE_WIDTH - otherWidth));
     const delta = event.clientX - resize.startX;
-    const requestedWidth = resize.side === 'catalog' ? resize.startWidth + delta : resize.startWidth - delta;
-    const nextWidth = Math.round(Math.max(minimum, Math.min(availableMaximum, requestedWidth)));
+    const nextWidth = clampRailWidth(resize.side, resize.side === 'catalog' ? resize.startWidth + delta : resize.startWidth - delta);
     if (resize.side === 'catalog') setCatalogRailWidth(nextWidth);
     else setInspectorRailWidth(nextWidth);
+  }
+
+  function clampRailWidth(side: RailSide, requested: number) {
+    const minimum = side === 'catalog' ? CATALOG_RAIL_MIN_WIDTH : INSPECTOR_RAIL_MIN_WIDTH;
+    const maximum = side === 'catalog' ? CATALOG_RAIL_MAX_WIDTH : INSPECTOR_RAIL_MAX_WIDTH;
+    const otherWidth = side === 'catalog' ? (inspectorCollapsed ? INSPECTOR_COLLAPSED_WIDTH : inspectorRailWidth) : catalogRailWidth;
+    const workbenchWidth = workbenchRef.current?.clientWidth ?? Number.POSITIVE_INFINITY;
+    const availableMaximum = Math.max(minimum, Math.min(maximum, workbenchWidth - MIN_WORKSPACE_WIDTH - otherWidth));
+    return Math.round(Math.max(minimum, Math.min(availableMaximum, requested)));
+  }
+
+  // The visible resize edge. Pointer drags bubble to the rail's own handlers; arrow keys resize from the keyboard.
+  function railHandle(side: RailSide) {
+    if (side === 'inspector' && inspectorCollapsed) return null;
+    const width = side === 'catalog' ? catalogRailWidth : inspectorRailWidth;
+    const widen = side === 'catalog' ? 'ArrowRight' : 'ArrowLeft';
+    const narrow = side === 'catalog' ? 'ArrowLeft' : 'ArrowRight';
+    function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+      const step = event.shiftKey ? 48 : 16;
+      const delta = event.key === widen ? step : event.key === narrow ? -step : 0;
+      if (!delta) return;
+      event.preventDefault();
+      const next = clampRailWidth(side, width + delta);
+      if (side === 'catalog') setCatalogRailWidth(next);
+      else setInspectorRailWidth(next);
+    }
+    return <div className={`rail-handle rail-handle-${side}`} role="separator" aria-orientation="vertical" aria-label={side === 'catalog' ? 'Resize explorer' : 'Resize inspector'} aria-controls={side === 'inspector' ? 'object-inspector' : undefined} aria-valuenow={width} aria-valuemin={side === 'catalog' ? CATALOG_RAIL_MIN_WIDTH : INSPECTOR_RAIL_MIN_WIDTH} aria-valuemax={side === 'catalog' ? CATALOG_RAIL_MAX_WIDTH : INSPECTOR_RAIL_MAX_WIDTH} tabIndex={0} onKeyDown={onKeyDown} />;
   }
 
   function endRailResize(event: ReactPointerEvent<HTMLElement>) {
@@ -617,7 +639,7 @@ export function App() {
       <main id="workspace" ref={workbenchRef} className="workbench" tabIndex={-1} style={{ '--catalog-rail-width': `${catalogRailWidth}px`, '--inspector-rail-width': `${inspectorCollapsed ? INSPECTOR_COLLAPSED_WIDTH : inspectorRailWidth}px` } as CSSProperties} onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
         {catalog ? (
           <>
-            <aside className="catalog-rail" aria-label="Explorer" onPointerDown={(event) => beginRailResize('catalog', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}>
+            <aside className="catalog-rail" aria-label="Explorer" onPointerDown={(event) => beginRailResize('catalog', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}>{railHandle('catalog')}
               <div className="rail-title"><h2>Explorer</h2><button className="rail-filter" type="button" aria-pressed={showInternalObjects} onClick={() => setShowInternalObjects((value) => !value)}><span>{showInternalObjects ? 'Hide internal' : 'Show internal'}</span><span className="sr-only"> objects</span></button></div>
               <label className="catalog-search"><span className="search-glyph" aria-hidden="true"><SearchIcon /></span><input type="search" value={catalogSearch} onChange={(event) => setCatalogSearch(event.target.value)} placeholder="Search tables or views" aria-label="Search tables and columns" autoComplete="off" /></label>
               <div className="table-list">
@@ -668,7 +690,7 @@ export function App() {
                 <div id="diagram-panel" className="diagram-panel" role="tabpanel" aria-labelledby="diagram-tab"><ErCanvas catalog={visibleCatalog} objectFilter={diagramObjectFilter} selectedTableName={selectedTable?.name ?? null} onObjectFilterChange={setDiagramObjectFilter} onSelectTable={(table) => void selectTable(table)} /></div>
               )}
             </section>
-            <aside id="object-inspector" className={`inspector-rail${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}>
+            <aside id="object-inspector" className={`inspector-rail${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}>{railHandle('inspector')}
               <InspectorToggle collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed((value) => !value)} />
               <div className="inspector-heading"><span className="label">{view === 'diagram' ? 'Relationships' : 'Inspector'}</span><h2>{view === 'diagram' ? 'Declared relationships' : selectedTable ? selectedTable.name : 'Nothing selected'}</h2>{selectedTable && view !== 'diagram' ? <span className="inspector-kind">{selectedTable.kind}</span> : null}</div>
               {view === 'diagram' ? <RelationshipList catalog={diagramCatalog ?? catalog} selected={selectedTable?.name ?? null} onSelectTable={(table) => void selectTable(table)} onGenerateJoin={generateJoin} /> : selectedTable ? view === 'schema' ? <InspectorSummary table={selectedTable} onOpenQuery={() => setView('query')} /> : <TableDetails table={selectedTable} catalog={catalog} detail={tableDetails[selectedTable.name]} /> : <div className="inspector-empty"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>Select a table to see its columns, indexes, and relationships here.</p></div>}
@@ -676,9 +698,9 @@ export function App() {
           </>
         ) : (
           <>
-            <aside className="catalog-rail empty-rail" aria-label="Explorer" onPointerDown={(event) => beginRailResize('catalog', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><div className="rail-title"><h2>Explorer</h2></div><div className="empty-rail-content"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>Open a database to browse its tables, views, and relationships.</p></div><div className="rail-footer"><button className="quiet-button rail-open" onClick={() => fileInput.current?.click()} disabled={busy}>New database</button></div></aside>
+            <aside className="catalog-rail empty-rail" aria-label="Explorer" onPointerDown={(event) => beginRailResize('catalog', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}>{railHandle('catalog')}<div className="rail-title"><h2>Explorer</h2></div><div className="empty-rail-content"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>Open a database to browse its tables, views, and relationships.</p></div><div className="rail-footer"><button className="quiet-button rail-open" onClick={() => fileInput.current?.click()} disabled={busy}>New database</button></div></aside>
             <section className="work-main empty-workspace" aria-label="Database workspace"><div className="empty-workspace-toolbar"><span className="label">Workspace</span><span>Local SQLite</span></div><div className="empty-workspace-body"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="storage" /></span><h1>Open a SQLite database</h1><p className="lede">Explore its shape, run read-only SQL, and understand relationships without uploading a byte.</p><div className="privacy-note"><span className="status-dot" /> No server. No account. Your database stays in this browser tab.</div>{!capabilities.ok ? <div className="callout error" role="alert"><strong>Browser capability missing</strong><p>This browser needs {capabilities.missing.join(', ')} to run SeeQLite locally.</p></div> : <div className="open-zone" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}><div className="open-actions"><button className="primary-button" onClick={() => fileInput.current?.click()} disabled={busy}>{busy ? 'Working…' : 'Open SQLite database'}</button><button className="secondary-button" onClick={() => void openSample()} disabled={busy}>Try sample database</button></div><p className="helper">SQLite 3 files up to 512 MB. Drop one file anywhere in this workspace.</p></div>}<p className="intake-status" role="status" aria-live="polite">{status}</p></div></section>
-            <aside id="object-inspector" className={`inspector-rail empty-inspector${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><InspectorToggle collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed((value) => !value)} /><div className="inspector-heading"><span className="label">Inspector</span><h2>Nothing selected</h2></div><div className="inspector-empty"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>After you choose a table, its columns, indexes, and relationships will appear here.</p></div></aside>
+            <aside id="object-inspector" className={`inspector-rail empty-inspector${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}>{railHandle('inspector')}<InspectorToggle collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed((value) => !value)} /><div className="inspector-heading"><span className="label">Inspector</span><h2>Nothing selected</h2></div><div className="inspector-empty"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>After you choose a table, its columns, indexes, and relationships will appear here.</p></div></aside>
           </>
         )}
       </main>
