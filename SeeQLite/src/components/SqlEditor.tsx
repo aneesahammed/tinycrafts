@@ -108,6 +108,7 @@ export function SqlEditor({ value, catalog, onChange, onRun, onPlan, onFormat }:
             if (!syncingExternalValue.current) onChangeRef.current(next);
           }
         }),
+        EditorView.lineWrapping,
         editorTheme,
       ],
     });
@@ -153,6 +154,7 @@ export function SqlEditor({ value, catalog, onChange, onRun, onPlan, onFormat }:
         valueRef.current = next;
         if (!syncingExternalValue.current) onChangeRef.current(next);
       }),
+      EditorView.lineWrapping,
       editorTheme,
     ]) });
   }, [schema]);
