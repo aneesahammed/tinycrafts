@@ -84,7 +84,7 @@
     (kbd || hint).textContent = label;
     hint.setAttribute(
       "aria-label",
-      "Open command palette (" +
+      "Search or run a command (" +
         (shortcuts && typeof shortcuts.describe === "function"
           ? shortcuts.describe("global.search")
           : "Ctrl+K") +
@@ -133,6 +133,8 @@
 
     meta = document.createElement("div");
     meta.className = "command-palette__meta";
+    meta.setAttribute("role", "status");
+    meta.setAttribute("aria-live", "polite");
 
     list = document.createElement("div");
     list.id = LIST_ID;
@@ -243,7 +245,10 @@
     row.setAttribute("aria-selected", String(index === activeIndex));
     row.dataset.index = String(index);
     row.dataset.type = item.type || "command";
-    if (item.disabled) row.dataset.disabled = "true";
+    if (item.disabled) {
+      row.dataset.disabled = "true";
+      row.setAttribute("aria-disabled", "true");
+    }
     if (index === activeIndex) row.id = ACTIVE_ID;
 
     const badge = document.createElement("span");
@@ -330,16 +335,23 @@
         (filteredResults.length === 1 ? "" : "s")
       : "Top commands";
 
-    groups.forEach(function (group) {
+    groups.forEach(function (group, groupIndex) {
+      const groupWrap = document.createElement("div");
+      groupWrap.setAttribute("role", "group");
       const heading = document.createElement("div");
+      const headingId = "commandPaletteGroup-" + groupIndex;
+      heading.id = headingId;
       heading.className = "command-palette__group";
+      heading.setAttribute("role", "presentation");
       heading.textContent = group.title;
-      list.appendChild(heading);
+      groupWrap.setAttribute("aria-labelledby", headingId);
+      groupWrap.appendChild(heading);
       group.results.forEach(function (result) {
         const displayIndex = results.length;
         results.push(result);
-        list.appendChild(renderResultRow(result, displayIndex));
+        groupWrap.appendChild(renderResultRow(result, displayIndex));
       });
+      list.appendChild(groupWrap);
     });
     renderActiveState();
   }

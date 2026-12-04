@@ -80,7 +80,10 @@ body.dragging .markdown-body .welcome-drop {
   transform: scale(0.97);
 }
 .markdown-body .welcome-link {
-  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 5px 2px;
   border: 0;
   background: none;
   font: 500 15px/1 var(--font-sans);
@@ -302,6 +305,9 @@ html.welcome-guides-off .welcome-underline {
 }
 .welcome-guide-toggle svg {
   color: var(--reader-link, var(--accent-fg));
+}
+.welcome-guide-toggle[aria-pressed="false"] svg {
+  color: var(--reader-fg-subtle, var(--fg-subtle));
 }
 .welcome-guide-toggle:active {
   transform: scale(0.97);

@@ -678,10 +678,37 @@
 
       document.addEventListener("keydown", function (event) {
         const panel = host.elements.panel;
-        if (!panel || panel.hidden || event.key !== "Escape") return;
-        event.preventDefault();
-        event.stopPropagation();
-        hidePanel({ restoreFocus: true });
+        if (!panel || panel.hidden) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          hidePanel({ restoreFocus: true });
+          return;
+        }
+        if (
+          event.key === "ArrowDown" ||
+          event.key === "ArrowUp" ||
+          event.key === "Home" ||
+          event.key === "End"
+        ) {
+          const items = [
+            host.elements.pdfButton,
+            host.elements.htmlButton,
+            host.elements.markdownButton,
+          ].filter(function (el) {
+            return el && !el.disabled && !el.hidden;
+          });
+          if (!items.length) return;
+          const current = items.indexOf(document.activeElement);
+          let next = 0;
+          if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = items.length - 1;
+          else if (event.key === "ArrowDown")
+            next = current < 0 ? 0 : (current + 1) % items.length;
+          else next = current <= 0 ? items.length - 1 : current - 1;
+          event.preventDefault();
+          focusSafely(items[next]);
+        }
       });
     }
 

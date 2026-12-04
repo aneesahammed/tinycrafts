@@ -20,6 +20,7 @@
   inset: 0;
   z-index: 10050;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: min(12vh, 96px) 18px 18px;
   background: rgba(15, 18, 25, 0.3);
@@ -81,9 +82,14 @@
   height: 16px;
 }
 
+.command-palette__search:has(.command-palette__input:focus-visible) {
+  box-shadow: inset 0 -2px 0 var(--accent-fg);
+}
+
 .command-palette__input {
   width: 100%;
   min-width: 0;
+  min-height: 24px;
   border: 0;
   outline: 0;
   background: transparent;
@@ -214,13 +220,12 @@
   border: 1px solid var(--border-soft);
   border-radius: 5px;
   background: var(--bg-subtle);
-  color: var(--fg-subtle);
+  color: var(--fg-muted);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.02em;
   line-height: 1.4;
   white-space: nowrap;
-  opacity: 0.85;
 }
 
 /* Match highlights on search */

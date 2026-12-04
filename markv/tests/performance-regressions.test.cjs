@@ -17,11 +17,11 @@ test("index.html defers non-palette external scripts until after body shell mark
 
   assert.deepEqual(
     headExternalScripts,
-    ["assets/reader-palettes.js?v=6"],
+    ["assets/reader-palettes.js?v=7"],
     "Only reader-palettes.js should run in <head> before stylesheets",
   );
   assert.ok(
-    head.indexOf('src="assets/reader-palettes.js?v=6"') <
+    head.indexOf('src="assets/reader-palettes.js?v=7"') <
       head.indexOf('rel="stylesheet"'),
     "reader-palettes.js must precede external stylesheets so CSSOM does not block it",
   );

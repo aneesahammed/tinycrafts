@@ -311,7 +311,11 @@
     var normalized = normalizeDisplayRow(headerRow, columnCount);
 
     for (var i = 0; i < normalized.length; i += 1) {
-      cells.push('<th scope="col">' + escapeHtml(normalized[i]) + "</th>");
+      var label = String(normalized[i] || "");
+      var content = label.trim()
+        ? escapeHtml(label)
+        : '<span class="visually-hidden">Column ' + (i + 1) + "</span>";
+      cells.push('<th scope="col">' + content + "</th>");
     }
 
     return "<thead><tr>" + cells.join("") + "</tr></thead>";

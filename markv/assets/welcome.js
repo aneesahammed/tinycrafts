@@ -372,7 +372,7 @@
 
   function syncToggle() {
     toggle.setAttribute("aria-pressed", String(!hiddenPref));
-    toggle.lastChild.textContent = hiddenPref ? "Show guides" : "Hide guides";
+    toggle.lastChild.textContent = "Show guides";
     doc.documentElement.classList.toggle("welcome-guides-off", hiddenPref);
   }
 

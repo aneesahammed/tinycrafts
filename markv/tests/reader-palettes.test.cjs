@@ -116,7 +116,12 @@ test("fixed palettes meet AA contrast for primary reader text", () => {
   for (const palette of readerPalettes.listPalettes()) {
     if (palette.key === "original") continue;
 
-    const backgrounds = [palette.tokens.canvas, palette.tokens.surface];
+    const backgrounds = [
+      palette.tokens.canvas,
+      palette.tokens.surface,
+      palette.tokens.surfaceMuted,
+      palette.tokens.surfaceRaised,
+    ];
     for (const background of backgrounds) {
       assert.ok(
         contrastRatio(palette.tokens.ink, background) >= 4.5,
@@ -131,8 +136,16 @@ test("fixed palettes meet AA contrast for primary reader text", () => {
         `${palette.key} muted text fails on ${background}`,
       );
       assert.ok(
+        contrastRatio(palette.tokens.subtle, background) >= 4.5,
+        `${palette.key} subtle text fails on ${background}`,
+      );
+      assert.ok(
         contrastRatio(palette.tokens.link, background) >= 4.5,
         `${palette.key} link text fails on ${background}`,
+      );
+      assert.ok(
+        contrastRatio(palette.tokens.accent, background) >= 4.5,
+        `${palette.key} accent text fails on ${background}`,
       );
     }
   }

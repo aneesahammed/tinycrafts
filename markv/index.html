@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-7afU177TYfMV6sj6OUx6GUnqAY3fojE8GF0X5WGABJI=' 'sha256-6/qzCPYaMJmJzYRx2N2KSZ1yDxiKn3OVzrR93dhJcuY=' 'sha256-OqTI5hOqtorLsR3dzISWAD4555Gqi72Gdph0cm8yV/g=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-JUhhqxJmtDnY5lBJdThTYJqFuZ0WnRbAnctiQqjtFQQ='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self' https://gc.zgo.at https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-64oX8xPjx/mkjQI4zhfOiMQqVvAeI8K9Gkmdt0eVcBA=' 'sha256-p4uUv+kujfJG7TrNl2/wjrWrDiuIENDML8qDEeuxfuM=' 'sha256-SDk9+drzto4QoSI9nxSbX/muh0x4cWki65Gn90MZuzg=' 'sha256-wr7LU9DicQUpuAA4bOLxusdwE4Nd3F9Kh87mEy5VQ9M=' 'sha256-OqTI5hOqtorLsR3dzISWAD4555Gqi72Gdph0cm8yV/g=' 'sha256-QnfR19Ecru0JomHBZ2tkLc7FA6sh9jGVLuHAGIIA+h8=' 'sha256-u+EhdYanSoMgm8vX9ZvKBFCG5lVYdOrjkZtLYGgrvbA='; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' blob: data: https://markv.goatcounter.com https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; media-src 'self' blob: data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://media.githubusercontent.com https://avatars.githubusercontent.com; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://markv.goatcounter.com https://api.groq.com https://openrouter.ai http://127.0.0.1:* https://127.0.0.1:* http://localhost:* https://localhost:*; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'"
     />
     <meta
       name="theme-color"
@@ -95,9 +95,9 @@
         } catch (_error) {}
       })();
     </script>
-    <script src="assets/reader-palettes.js?v=6"></script>
-    <link rel="stylesheet" href="assets/command-palette.css?v=3" />
-    <link rel="stylesheet" href="assets/welcome.css?v=6" />
+    <script src="assets/reader-palettes.js?v=7"></script>
+    <link rel="stylesheet" href="assets/command-palette.css?v=4" />
+    <link rel="stylesheet" href="assets/welcome.css?v=7" />
 
     <style>
       /* ============================================================
@@ -146,7 +146,7 @@
         --alert-tip: #4f8c74;
         --alert-important: #6f73c4;
         --alert-warning: #b6801f;
-        --alert-caution: #b35d5d;
+        --alert-caution: #a64646;
         --ont-intro: rgba(100, 150, 210, 0.55);
         --ont-definition: rgba(100, 150, 210, 0.55);
         --ont-explanation: rgba(170, 135, 55, 0.55);
@@ -250,8 +250,8 @@
         --bg-raised: #1f1f1f;
 
         --fg-default: #e4e3e0;
-        --fg-muted: #9a9895;
-        --fg-subtle: #888786;
+        --fg-muted: #abaaa6;
+        --fg-subtle: #939290;
 
         --border-soft: rgba(255, 255, 255, 0.05);
         --border-default: rgba(255, 255, 255, 0.08);
@@ -400,6 +400,27 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
         border: 0;
+      }
+
+      .skip-link {
+        position: fixed;
+        top: 10px;
+        left: 12px;
+        z-index: 10060;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: var(--fg-default);
+        color: var(--bg-canvas);
+        font: 600 13px/1.2 var(--font-sans);
+        text-decoration: none;
+        box-shadow: var(--shadow-md);
+        transform: translateY(-200%);
+      }
+      .skip-link:focus,
+      .skip-link:focus-visible {
+        transform: translateY(0);
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 2px;
       }
 
       html,
@@ -1261,10 +1282,13 @@
         cursor: pointer;
         transition: background-color 100ms ease;
       }
-      .export-option:hover:not(:disabled),
+      .export-option:hover:not(:disabled) {
+        background: var(--bg-subtle);
+      }
       .export-option:focus-visible {
         background: var(--bg-subtle);
         outline: none;
+        box-shadow: inset 0 0 0 2px var(--accent-fg);
       }
       .export-option:disabled {
         opacity: 0.45;
@@ -1801,21 +1825,29 @@
       .reading-range {
         --range-progress: 50%;
         width: 100%;
-        height: 4px;
-        margin: 0;
+        height: 24px;
+        margin: -6px 0;
         border: 0;
-        border-radius: 999px;
+        border-radius: 6px;
         outline: none;
         cursor: pointer;
         appearance: none;
         -webkit-appearance: none;
-        background: linear-gradient(
+        background-color: transparent;
+        background-image: linear-gradient(
           to right,
           var(--accent-fg) 0,
           var(--accent-fg) var(--range-progress),
           var(--bg-muted) var(--range-progress),
           var(--bg-muted) 100%
         );
+        background-size: 100% 4px;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+      .reading-range:focus-visible {
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 2px;
       }
       .reading-range::-webkit-slider-runnable-track {
         height: 4px;
@@ -2085,6 +2117,9 @@
         white-space: nowrap;
         max-width: calc(100vw - 16px);
       }
+      .editor-toolbar[hidden] {
+        display: none;
+      }
       .editor-toolbar.visible {
         opacity: 1;
         transform: translateY(0);
@@ -2179,7 +2214,7 @@
         all: unset;
         box-sizing: border-box;
         height: 32px;
-        min-width: 260px;
+        width: min(260px, calc(100vw - 72px));
         padding: 0 10px;
         color: #fff;
         font-family: var(
@@ -2192,8 +2227,11 @@
         font-size: 13px;
         background: transparent;
       }
+      .editor-toolbar .et-link-input:focus-visible {
+        box-shadow: inset 0 -2px 0 #9bc9ff;
+      }
       .editor-toolbar .et-link-input::placeholder {
-        color: #888;
+        color: #a8a8a8;
       }
       .editor-toolbar .et-link button {
         min-width: 32px;
@@ -3353,7 +3391,7 @@
         align-items: center;
         justify-content: center;
         width: 26px;
-        height: 22px;
+        height: 24px;
         padding: 0;
         color: var(--fg-muted);
         background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
@@ -3462,6 +3500,7 @@
       .link-preview.is-visible {
         opacity: 1;
         transform: translateY(0) scale(1);
+        pointer-events: auto;
       }
       .link-preview .lp-title {
         font-weight: 600;
@@ -4576,6 +4615,7 @@
       .mm-tooltip.is-visible {
         opacity: 1;
         transform: translateY(0);
+        pointer-events: auto;
       }
 
       .mm-tooltip-type {
@@ -4676,10 +4716,13 @@
         cursor: pointer;
       }
 
-      .mindmap-search-result:hover,
+      .mindmap-search-result:hover {
+        background: var(--bg-subtle);
+      }
       .mindmap-search-result:focus-visible {
         background: var(--bg-subtle);
-        outline: none;
+        outline: 2px solid var(--accent-fg);
+        outline-offset: -2px;
       }
 
       .mindmap-search-result-dot {
@@ -4774,11 +4817,15 @@
         cursor: pointer;
       }
 
-      .mindmap-inspector-close:hover,
+      .mindmap-inspector-close:hover {
+        color: var(--fg-default);
+        background: var(--bg-subtle);
+      }
       .mindmap-inspector-close:focus-visible {
         color: var(--fg-default);
         background: var(--bg-subtle);
-        outline: none;
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 2px;
       }
 
       .mindmap-inspector-summary {
@@ -4808,10 +4855,13 @@
         cursor: pointer;
       }
 
-      .mindmap-inspector-action:hover,
+      .mindmap-inspector-action:hover {
+        background: var(--accent-fg);
+      }
       .mindmap-inspector-action:focus-visible {
         background: var(--accent-fg);
-        outline: none;
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 2px;
       }
 
       .mindmap-inspector-section {
@@ -4847,10 +4897,13 @@
         cursor: pointer;
       }
 
-      .mindmap-connection:hover,
+      .mindmap-connection:hover {
+        background: var(--bg-subtle);
+      }
       .mindmap-connection:focus-visible {
         background: var(--bg-subtle);
-        outline: none;
+        outline: 2px solid var(--accent-fg);
+        outline-offset: -2px;
       }
 
       .mindmap-connection-dot {
@@ -4993,6 +5046,10 @@
         background: var(--bg-subtle);
         border-color: var(--accent-fg);
       }
+      .mm-state-retry:focus-visible {
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 2px;
+      }
 
       /* ── Legend (semantic type key) ─────────────────────────── */
 
@@ -5039,7 +5096,15 @@
           flex-wrap: wrap;
         }
         .mindmap-viewer-btn span {
-          display: none;
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
         }
       }
 
@@ -7104,9 +7169,10 @@
         border: 0;
         background: transparent;
         padding: 0;
-        width: 20px;
-        height: 20px;
-        margin-right: -4px;
+        width: 24px;
+        height: 24px;
+        margin-left: -2px;
+        margin-right: -6px;
         color: var(--fg-subtle);
         cursor: pointer;
         border-radius: 6px;
@@ -7234,15 +7300,22 @@
       }
       .lib-action-btn {
         appearance: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
         border: 0;
         background: transparent;
         color: var(--fg-subtle);
-        border-radius: 0;
-        padding: 0;
+        border-radius: 4px;
+        padding: 2px 6px;
         font: inherit;
         font-size: 12px;
         cursor: pointer;
         transition: color 140ms ease;
+      }
+      .lib-action-btn:focus-visible {
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 1px;
       }
       .lib-action-btn:hover {
         background: transparent;
@@ -7485,9 +7558,12 @@
         text-align: left;
         cursor: pointer;
       }
-      .lib-folder-menu button:hover,
+      .lib-folder-menu button:hover {
+        background: color-mix(in srgb, var(--fg-default) 6%, transparent);
+      }
       .lib-folder-menu button:focus-visible {
-        outline: none;
+        outline: 2px solid var(--accent-fg);
+        outline-offset: -2px;
         background: color-mix(in srgb, var(--fg-default) 6%, transparent);
       }
       .lib-folder-menu button:disabled {
@@ -7582,8 +7658,8 @@
         color: var(--fg-default);
       }
       .gs-close:focus-visible {
-        outline: none;
-        border-color: var(--accent-fg);
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 2px;
       }
 
       .gs-body {
@@ -7636,22 +7712,22 @@
       .gs-seg-btn:hover {
         color: var(--fg-default);
       }
-      .gs-seg-btn[aria-pressed="true"] {
+      .gs-seg-btn[aria-selected="true"] {
         background: var(--bg-canvas);
         color: var(--fg-default);
         box-shadow:
           0 1px 2px rgba(0, 0, 0, 0.06),
           0 1px 4px rgba(0, 0, 0, 0.04);
       }
-      :root[data-theme="dark"] .gs-seg-btn[aria-pressed="true"] {
+      :root[data-theme="dark"] .gs-seg-btn[aria-selected="true"] {
         background: rgba(255, 255, 255, 0.06);
         box-shadow:
           0 1px 2px rgba(0, 0, 0, 0.4),
           inset 0 0 0 1px rgba(255, 255, 255, 0.04);
       }
       .gs-seg-btn:focus-visible {
-        outline: none;
-        border-color: var(--accent-fg);
+        outline: 2px solid var(--accent-fg);
+        outline-offset: -2px;
       }
       .gs-seg-icon {
         width: 14px;
@@ -8289,13 +8365,20 @@
       .markdown-body .fm-header .fm-details summary {
         display: inline-flex;
         align-items: center;
+        min-height: 24px;
         gap: 8px;
         margin: 0;
         padding: 4px 0;
         font: 500 13px/1.2 var(--font-sans);
         color: var(--fg-subtle);
         list-style: none;
+        cursor: pointer;
         transition: color var(--motion-micro) var(--ease-calm);
+      }
+      .markdown-body :is(a, summary, .doc-highlight):focus-visible {
+        outline: 2px solid var(--accent-fg);
+        outline-offset: 2px;
+        border-radius: 3px;
       }
       .fm-header .fm-details summary::-webkit-details-marker {
         display: none;
@@ -8571,8 +8654,12 @@
       }
       .brand-path button {
         appearance: none;
-        min-width: 0;
-        padding: 0 4px;
+        display: inline-flex;
+        align-items: center;
+        min-width: 24px;
+        min-height: 24px;
+        padding: 4px;
+        margin-block: -4px;
         border: 0;
         border-radius: 4px;
         background: transparent;
@@ -8860,7 +8947,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        height: 22px;
+        height: 24px;
         margin-left: 8px;
         padding: 0 9px;
         font: 500 12px/1 var(--font-sans);
@@ -9044,10 +9131,13 @@
         flex-shrink: 0;
         color: var(--fg-muted);
       }
-      .tb-menu__item:hover:not(:disabled),
+      .tb-menu__item:hover:not(:disabled) {
+        background: var(--bg-subtle);
+      }
       .tb-menu__item:focus-visible {
         background: var(--bg-subtle);
-        outline: none;
+        outline: 2px solid var(--accent-fg);
+        outline-offset: -2px;
       }
       .tb-menu__item:disabled {
         color: var(--fg-subtle);
@@ -9271,6 +9361,7 @@
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="app">
       <header class="toolbar" role="toolbar" aria-label="Viewer controls">
         <!-- ── Left: document identity ───────────────────────────────
@@ -9353,11 +9444,11 @@
           type="button"
           class="tb-search"
           data-shortcut-id="global.search"
-          aria-label="Open command palette"
+          aria-label="Search or run a command (Cmd+K)"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
           <span class="tb-search__label">Search or run a command</span>
-          <kbd class="tb-search__kbd" data-shortcut-kbd>⌘K</kbd>
+          <kbd class="tb-search__kbd" data-shortcut-kbd aria-hidden="true">⌘K</kbd>
         </button>
 
         <div class="tb-end">
@@ -9370,6 +9461,7 @@
               type="button"
               class="tb-seg-btn"
               title="Read"
+              aria-label="Read"
               aria-pressed="true"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5v13c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5Z" /><path d="M12 6v13" /></svg>
@@ -9594,7 +9686,6 @@
                 type="button"
                 class="export-split__main"
                 title="Export current document"
-                aria-label="Export current document"
                 disabled
               >
                 <svg
@@ -9690,6 +9781,7 @@
     
               <label
                 class="auto-refresh"
+                aria-disabled="true"
                 title="Auto refresh works for opened file handles"
               >
                 <input id="autoRefreshToggle" type="checkbox" disabled />
@@ -10299,17 +10391,20 @@
           tabindex="0"
           aria-label="Resize Files sidebar"
           aria-orientation="vertical"
+          aria-valuemin="240"
+          aria-valuemax="640"
+          aria-valuenow="300"
           aria-controls="libraryDrawer"
         ></div>
       </aside>
 
-      <main class="main" id="main">
+      <main class="main" id="main" tabindex="-1">
         <section class="editor-pane" aria-labelledby="editorLabel">
           <div id="findBar" class="find-bar" role="search" aria-label="Find and replace" hidden>
             <input id="findInput" class="find-bar__input" type="text" aria-label="Find" placeholder="Find" spellcheck="false" autocomplete="off" />
             <input id="replaceInput" class="find-bar__input" type="text" aria-label="Replace" placeholder="Replace" spellcheck="false" autocomplete="off" />
-            <button id="findCaseBtn" class="find-bar__toggle" type="button" aria-pressed="false" aria-label="Match case" title="Match case">Aa</button>
-            <button id="findRegexBtn" class="find-bar__toggle" type="button" aria-pressed="false" aria-label="Regular expression" title="Regular expression">.*</button>
+            <button id="findCaseBtn" class="find-bar__toggle" type="button" aria-pressed="false" aria-label="Match case" title="Match case"><span aria-hidden="true">Aa</span></button>
+            <button id="findRegexBtn" class="find-bar__toggle" type="button" aria-pressed="false" aria-label="Regular expression" title="Regular expression"><span aria-hidden="true">.*</span></button>
             <span id="findCount" class="find-bar__count" aria-live="polite"></span>
             <button id="findPrevBtn" class="find-bar__btn" type="button" aria-label="Previous match" title="Previous (Shift+Enter)">&#8593;</button>
             <button id="findNextBtn" class="find-bar__btn" type="button" aria-label="Next match" title="Next (Enter)">&#8595;</button>
@@ -10679,7 +10774,7 @@ Drop a .md file anywhere on the page, or open one from Files."
                 type="button"
                 class="mermaid-viewer-btn mermaid-viewer-btn--text"
                 title="Actual size (0)"
-                aria-label="Actual size"
+                aria-label="1:1 Actual size"
               >
                 1:1
               </button>
@@ -10923,8 +11018,9 @@ Drop a .md file anywhere on the page, or open one from Files."
               <div
                 id="mindmapSearchResults"
                 class="mindmap-search-results is-hidden"
-                role="listbox"
+                role="region"
                 aria-label="Matching concepts"
+                aria-live="polite"
               ></div>
             </div>
 
@@ -10932,7 +11028,7 @@ Drop a .md file anywhere on the page, or open one from Files."
               id="mindmapSvg"
               class="mindmap-svg"
               xmlns="http://www.w3.org/2000/svg"
-              role="img"
+              role="group"
               aria-labelledby="mindmapViewerTitle"
               aria-describedby="mindmapSrList"
             >
@@ -10961,12 +11057,21 @@ Drop a .md file anywhere on the page, or open one from Files."
               aria-hidden="true"
             ></aside>
 
-            <div id="mindmapLoading" class="mm-state-wrap is-hidden">
+            <div
+              id="mindmapLoading"
+              class="mm-state-wrap is-hidden"
+              role="status"
+              aria-live="polite"
+            >
               <div class="mm-spinner" aria-hidden="true"></div>
               <p class="mm-state-label">Extracting concepts…</p>
             </div>
 
-            <div id="mindmapError" class="mm-state-wrap is-hidden">
+            <div
+              id="mindmapError"
+              class="mm-state-wrap is-hidden"
+              role="alert"
+            >
               <p class="mm-state-label" id="mindmapErrorMessage">
                 Something went wrong.
               </p>
@@ -11209,13 +11314,13 @@ Drop a .md file anywhere on the page, or open one from Files."
     <script src="assets/editor-find.js?v=3"></script>
     <script src="assets/command-palette-core.js?v=3"></script>
     <script src="assets/command-palette-host.js?v=12"></script>
-    <script src="assets/command-palette.js?v=6"></script>
+    <script src="assets/command-palette.js?v=7"></script>
     <script src="assets/export-core.js?v=4"></script>
-    <script src="assets/export-host.js?v=10"></script>
-    <script src="assets/csv-sheet.js?v=1"></script>
+    <script src="assets/export-host.js?v=11"></script>
+    <script src="assets/csv-sheet.js?v=2"></script>
     <script src="assets/ai-help.js?v=1"></script>
     <script src="assets/pwa.js?v=3"></script>
-    <script src="assets/welcome.js?v=9"></script>
+    <script src="assets/welcome.js?v=10"></script>
 
     <script>
       /**
@@ -16287,6 +16392,7 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
             empty.className = "mindmap-search-result";
             empty.setAttribute("aria-disabled", "true");
             const spacer = document.createElement("span");
+            spacer.setAttribute("aria-hidden", "true");
             const label = document.createElement("span");
             label.className = "mindmap-search-result-label";
             label.textContent = "No matches";
@@ -16298,7 +16404,6 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
               const button = document.createElement("button");
               button.type = "button";
               button.className = "mindmap-search-result";
-              button.setAttribute("role", "option");
               button.addEventListener("click", (event) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -16309,6 +16414,7 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
 
               const dot = document.createElement("span");
               dot.className = "mindmap-search-result-dot";
+              dot.setAttribute("aria-hidden", "true");
               dot.style.background = getMindmapTypeColor(node.type);
               const body = document.createElement("span");
               const label = document.createElement("span");
@@ -16368,11 +16474,27 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           // Keyboard — local (modal scope)
           viewer.addEventListener("keydown", (event) => {
             if (event.key === "Escape") {
+              const tooltip = document.getElementById("mindmapTooltip");
+              if (tooltip && tooltip.classList.contains("is-visible")) {
+                event.preventDefault();
+                event.stopPropagation();
+                tooltip.classList.remove("is-visible");
+                return;
+              }
               closeMindmapViewer();
               return;
             }
             trapMindmapFocus(event);
+            if (
+              isEditableElement(event.target) ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.altKey
+            ) {
+              return;
+            }
             if (event.key === "+" || event.key === "=") {
+              event.preventDefault();
               const rect = stage.getBoundingClientRect();
               setMindmapZoom(
                 mindmapState.scale * 1.18,
@@ -16380,6 +16502,7 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
                 rect.height / 2,
               );
             } else if (event.key === "-") {
+              event.preventDefault();
               const rect = stage.getBoundingClientRect();
               setMindmapZoom(
                 mindmapState.scale / 1.18,
@@ -16387,7 +16510,21 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
                 rect.height / 2,
               );
             } else if (event.key === "f" || event.key === "F") {
+              event.preventDefault();
               fitMindmapToView(true);
+            } else if (
+              event.key === "ArrowLeft" ||
+              event.key === "ArrowRight" ||
+              event.key === "ArrowUp" ||
+              event.key === "ArrowDown"
+            ) {
+              event.preventDefault();
+              const step = 48;
+              if (event.key === "ArrowLeft") mindmapState.tx += step;
+              else if (event.key === "ArrowRight") mindmapState.tx -= step;
+              else if (event.key === "ArrowUp") mindmapState.ty += step;
+              else if (event.key === "ArrowDown") mindmapState.ty -= step;
+              applyMindmapTransform();
             }
           });
 
@@ -16396,8 +16533,17 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
             searchInput.addEventListener("focus", renderMindmapSearchResults);
             searchInput.addEventListener("keydown", (event) => {
               if (event.key === "Escape") {
+                const { searchResults } = getMindmapEls();
+                const hadOpenSearch =
+                  Boolean(searchInput.value) ||
+                  Boolean(searchResults && !searchResults.classList.contains("is-hidden"));
                 searchInput.value = "";
                 hideMindmapSearchResults();
+                if (hadOpenSearch) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  return;
+                }
                 searchInput.blur();
                 return;
               }
@@ -16742,20 +16888,34 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
           const labelEl = tooltip.querySelector(".mm-tooltip-label");
           const summaryEl = tooltip.querySelector(".mm-tooltip-summary");
 
-          function showTooltip(node, clientX, clientY) {
+          let hideTooltipTimer = 0;
+          function showTooltipForNode(node, anchorEl) {
+            window.clearTimeout(hideTooltipTimer);
             const label = MINDMAP_TYPE_LABEL[node.type] || "Concept";
             typeEl.textContent = label.toUpperCase();
             labelEl.textContent = node.label || "";
             summaryEl.textContent = node.summary || "";
             const stageRect = stage.getBoundingClientRect();
-            const x = clientX - stageRect.left + 14;
-            const y = clientY - stageRect.top + 14;
+            const nodeRect = anchorEl.getBoundingClientRect();
+            const x = Math.max(
+              12,
+              Math.min(nodeRect.left - stageRect.left, stageRect.width - 292),
+            );
+            const y = Math.min(
+              nodeRect.bottom - stageRect.top + 8,
+              stageRect.height - 110,
+            );
             tooltip.style.left = `${x}px`;
-            tooltip.style.top = `${y}px`;
+            tooltip.style.top = `${Math.max(12, y)}px`;
             tooltip.classList.add("is-visible");
           }
           function hideTooltip() {
+            window.clearTimeout(hideTooltipTimer);
             tooltip.classList.remove("is-visible");
+          }
+          function scheduleHideTooltip() {
+            window.clearTimeout(hideTooltipTimer);
+            hideTooltipTimer = window.setTimeout(hideTooltip, 140);
           }
 
           nodesG.addEventListener("pointerover", (event) => {
@@ -16765,29 +16925,36 @@ A quiet place to read markdown. Drop a \`.md\` file anywhere on this page, or us
             const node =
               mindmapState.laid &&
               mindmapState.laid.nodes.find((n) => n.id === id);
-            if (node) showTooltip(node, event.clientX, event.clientY);
-          });
-          nodesG.addEventListener("pointermove", (event) => {
-            if (!tooltip.classList.contains("is-visible")) return;
-            const g = event.target.closest(".mm-node");
-            if (!g) {
-              hideTooltip();
-              return;
-            }
-            const stageRect = stage.getBoundingClientRect();
-            tooltip.style.left = `${event.clientX - stageRect.left + 14}px`;
-            tooltip.style.top = `${event.clientY - stageRect.top + 14}px`;
+            if (node) showTooltipForNode(node, g);
           });
           nodesG.addEventListener("pointerout", (event) => {
             if (
               event.relatedTarget &&
               event.relatedTarget.closest &&
-              event.relatedTarget.closest(".mm-node")
+              (event.relatedTarget.closest(".mm-node") ||
+                event.relatedTarget.closest("#mindmapTooltip"))
             )
               return;
+            scheduleHideTooltip();
+          });
+          nodesG.addEventListener("focusin", (event) => {
+            const g = event.target.closest && event.target.closest(".mm-node");
+            if (!g) return;
+            const id = g.getAttribute("data-id");
+            const node =
+              mindmapState.laid &&
+              mindmapState.laid.nodes.find((n) => n.id === id);
+            if (node) showTooltipForNode(node, g);
+          });
+          nodesG.addEventListener("focusout", scheduleHideTooltip);
+          tooltip.addEventListener("pointerenter", () => {
+            window.clearTimeout(hideTooltipTimer);
+          });
+          tooltip.addEventListener("pointerleave", scheduleHideTooltip);
+          stage.addEventListener("pointerdown", (event) => {
+            if (tooltip.contains(event.target)) return;
             hideTooltip();
           });
-          stage.addEventListener("pointerdown", hideTooltip);
         }
 
         /* ============================================================
@@ -18423,7 +18590,7 @@ Return JSON only.`;
 
           const label = clipReaderConnectionLabel(model.current.title, 24);
           return (
-            '<svg class="reader-connections__graph" viewBox="0 0 220 150" role="img" aria-label="Connections around the current document" data-reader-root-label="' +
+            '<svg class="reader-connections__graph" viewBox="0 0 220 150" role="group" aria-label="Connections around the current document" data-reader-root-label="' +
             escapeHtml(label) +
             '">' +
             '<g aria-hidden="true" class="reader-connections__edges">' +
@@ -18469,7 +18636,7 @@ Return JSON only.`;
                 ' class="reader-connection"' +
                 attrs +
                 ">" +
-                '<span class="reader-connection__dot" data-direction="' +
+                '<span class="reader-connection__dot" aria-hidden="true" data-direction="' +
                 escapeHtml(item.direction || "related") +
                 '"></span>' +
                 "<span>" +
@@ -21675,21 +21842,34 @@ Return JSON only.`;
         }
 
         function applyWrapOperations(operations) {
+          const ordered = operations.slice().sort(function (a, b) {
+            return b.globalStart - a.globalStart;
+          });
+          const firstIds = new Set();
           operations
             .slice()
             .sort(function (a, b) {
-              return b.globalStart - a.globalStart;
+              return a.globalStart - b.globalStart;
             })
-            .forEach(function (operation) {
-              if (!operation.node || !operation.node.isConnected) return;
-              const range = document.createRange();
-              range.setStart(operation.node, operation.startOffset);
-              range.setEnd(operation.node, operation.endOffset);
-              const mark = document.createElement("mark");
-              mark.className = "doc-highlight";
-              mark.dataset.highlightId = operation.id;
-              range.surroundContents(mark);
+            .forEach(function (op) {
+              if (!firstIds.has(op.id)) {
+                firstIds.add(op.id);
+                op.isFirst = true;
+              }
             });
+          ordered.forEach(function (operation) {
+            if (!operation.node || !operation.node.isConnected) return;
+            const range = document.createRange();
+            range.setStart(operation.node, operation.startOffset);
+            range.setEnd(operation.node, operation.endOffset);
+            const mark = document.createElement("mark");
+            mark.className = "doc-highlight";
+            mark.dataset.highlightId = operation.id;
+            if (operation.isFirst) {
+              mark.tabIndex = 0;
+            }
+            range.surroundContents(mark);
+          });
         }
 
         function syncActiveHighlightState() {
@@ -24344,21 +24524,28 @@ Return JSON only.`;
             applyWidth(preferredWidth ?? (docked ? 300 : 320));
           }
 
+          let lastMoveX = 0;
           handle.addEventListener("pointerdown", function (event) {
             if (event.button !== 0 || !event.isPrimary) return;
             event.preventDefault();
             startX = event.clientX;
+            lastMoveX = event.clientX;
             startWidth = width;
             handle.setPointerCapture(event.pointerId);
             document.body.classList.add("library-resizing");
           });
           handle.addEventListener("pointermove", function (event) {
             if (!handle.hasPointerCapture(event.pointerId)) return;
+            lastMoveX = event.clientX;
             if (event.clientX === startX && width === startWidth) return;
             preferredWidth = applyWidth(startWidth + event.clientX - startX);
           });
           handle.addEventListener("lostpointercapture", function () {
             document.body.classList.remove("library-resizing");
+            if (Math.abs(lastMoveX - startX) < 3) {
+              const nextPreset = width < 280 ? 300 : width < 380 ? 420 : 240;
+              preferredWidth = applyWidth(nextPreset);
+            }
           });
           handle.addEventListener("keydown", function (event) {
             const next = {
@@ -25837,10 +26024,10 @@ Return JSON only.`;
                 ? "Preparing a snapshot link for this large markdown document"
                 : "Preparing a snapshot link for the current markdown"
               : !shareSupported
-                ? "Snapshot sharing is unavailable in this build"
+                ? "Share — snapshot sharing is unavailable in this build"
                 : hasContent
                   ? "Share a snapshot link for the current markdown"
-                  : "Add markdown content before sharing";
+                  : "Share — add markdown content first";
             els.shareBtn.disabled = !shareSupported || !hasContent || shareBusy;
             if (els.shareBtnLabel) {
               els.shareBtnLabel.textContent = shareBusy
@@ -25883,22 +26070,27 @@ Return JSON only.`;
               "has-unsaved",
               authoringState.showDirtyCue,
             );
-            const modeActionBase = editModeActive && !isSplitModeActive()
-              ? "Back to reading"
-              : authoringState.showDirtyCue
-                ? "Edit markdown • unsaved changes"
-                : "Edit markdown";
+            const modeActionBase = authoringState.showDirtyCue
+              ? "Edit markdown • unsaved changes"
+              : "Edit markdown";
             const modeActionLabel = withShortcutLabel(
               modeActionBase,
               "global.mode",
             );
-            els.modeToggleBtn.title = modeActionLabel;
+            els.modeToggleBtn.title =
+              editModeActive && !isSplitModeActive()
+                ? withShortcutLabel("Back to reading", "global.mode")
+                : modeActionLabel;
             els.modeToggleBtn.setAttribute("aria-label", modeActionLabel);
           }
 
           const canAutoRefresh = refreshState.canAutoRefresh;
           els.autoRefreshToggle.disabled = !canAutoRefresh;
           if (els.autoRefreshToggle.parentElement) {
+            els.autoRefreshToggle.parentElement.setAttribute(
+              "aria-disabled",
+              String(!canAutoRefresh),
+            );
             els.autoRefreshToggle.parentElement.title = canAutoRefresh
               ? refreshState.reloadAction === "library-persistent"
                 ? "Auto refresh works for live library files"
@@ -29598,6 +29790,29 @@ Return JSON only.`;
           activateHighlight(mark.dataset.highlightId || "");
         });
 
+        els.preview.addEventListener("keydown", function (event) {
+          const mark =
+            event.target &&
+            event.target.closest &&
+            event.target.closest(".doc-highlight");
+          if (!mark) return;
+          const id = mark.dataset.highlightId || "";
+          if (!id) return;
+          if (event.key === "Delete" || event.key === "Backspace") {
+            event.preventDefault();
+            removeHighlightById(id);
+            return;
+          }
+          if (event.key === "Enter" || event.key === " ") {
+            if (event.target.closest("a[href]")) return;
+            event.preventDefault();
+            activateHighlight(id);
+            if (!els.highlightRemoveChip.hidden) {
+              els.highlightRemoveChip.focus();
+            }
+          }
+        });
+
         [
           els.selectionCopyBtn,
           els.selectionHighlightBtn,
@@ -31634,25 +31849,34 @@ Return JSON only.`;
             );
           });
         });
+        let splitDragStartX = 0;
         splitHandle.addEventListener("pointerdown", function (event) {
           if (event.button !== 0 || splitHandle.dataset.dragging) return;
           event.preventDefault();
+          splitDragStartX = event.clientX;
           splitDragBox = mainEl.getBoundingClientRect();
           splitHandleTop = splitHandle.getBoundingClientRect().top;
           splitHandle.dataset.dragging = "true";
           splitHandle.setPointerCapture(event.pointerId);
           document.body.classList.add("split-resizing");
         });
-        splitHandle.addEventListener("lostpointercapture", function () {
+        splitHandle.addEventListener("lostpointercapture", function (event) {
           if (splitDragRaf) {
             window.cancelAnimationFrame(splitDragRaf);
             splitDragRaf = 0;
           }
+          const moved = Math.abs((event.clientX || splitDragStartX) - splitDragStartX);
           splitDragBox = null;
           splitHandleTop = null;
           delete splitHandle.dataset.dragging;
           document.body.classList.remove("split-resizing");
-          setSplitRatio(parseFloat(mainEl.style.getPropertyValue("--split")) || 50, true);
+          const current = parseFloat(mainEl.style.getPropertyValue("--split")) || 50;
+          if (moved < 3 && event.type === "lostpointercapture") {
+            const nextPreset = current < 45 ? 50 : current < 58 ? 65 : 35;
+            setSplitRatio(nextPreset, true);
+          } else {
+            setSplitRatio(current, true);
+          }
           splitScrollMap = null;
           scheduleSplitSync();
         });
@@ -31692,6 +31916,30 @@ Return JSON only.`;
             return;
           }
 
+          if (e.key === "Tab" && state.mermaidViewerOpen) {
+            const focusables = Array.from(
+              els.mermaidViewer.querySelectorAll(
+                'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
+              ),
+            ).filter(function (el) {
+              return !el.hidden && el.offsetParent !== null;
+            });
+            if (focusables.length) {
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+                return;
+              }
+              if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+                return;
+              }
+            }
+          }
+
           if (
             state.mermaidViewerOpen &&
             !isEditableElement(document.activeElement) &&
@@ -31720,6 +31968,20 @@ Return JSON only.`;
             if (e.key.toLowerCase() === "f") {
               e.preventDefault();
               fitMermaidViewer();
+              return;
+            }
+            if (
+              e.key === "ArrowLeft" ||
+              e.key === "ArrowRight" ||
+              e.key === "ArrowUp" ||
+              e.key === "ArrowDown"
+            ) {
+              e.preventDefault();
+              const step = 48;
+              if (e.key === "ArrowLeft") els.mermaidViewerStage.scrollLeft -= step;
+              else if (e.key === "ArrowRight") els.mermaidViewerStage.scrollLeft += step;
+              else if (e.key === "ArrowUp") els.mermaidViewerStage.scrollTop -= step;
+              else if (e.key === "ArrowDown") els.mermaidViewerStage.scrollTop += step;
               return;
             }
           }
@@ -32372,31 +32634,77 @@ Return JSON only.`;
             preview.setAttribute("aria-hidden", "false");
           }
 
+          let hidePreviewTimer = 0;
+          function scheduleHidePreview() {
+            window.clearTimeout(hidePreviewTimer);
+            hidePreviewTimer = window.setTimeout(hidePreview, 140);
+          }
+          function showPreviewForLink(link) {
+            const href = link.getAttribute("href") || "";
+            const hashMatch = href.match(/#([^\s?]+)$/);
+            const sameDoc =
+              href.startsWith("#") || link.pathname === location.pathname;
+            if (hashMatch && sameDoc) {
+              showInternalPreview(link, hashMatch[1]);
+            } else if (link.href && !sameDoc) {
+              showExternalPreview(link);
+            }
+          }
+
           previewRoot.addEventListener("mouseover", function (e) {
             const link = e.target.closest("a[href]");
             if (!link || !previewRoot.contains(link)) return;
             if (link.classList.contains("heading-anchor")) return;
             activeLink = link;
+            window.clearTimeout(hidePreviewTimer);
             window.clearTimeout(hoverTimer);
             hoverTimer = window.setTimeout(function () {
               if (activeLink !== link) return;
-              const href = link.getAttribute("href") || "";
-              const hashMatch = href.match(/#([^\s?]+)$/);
-              const sameDoc =
-                href.startsWith("#") || link.pathname === location.pathname;
-              if (hashMatch && sameDoc) {
-                showInternalPreview(link, hashMatch[1]);
-              } else if (link.href && !sameDoc) {
-                showExternalPreview(link);
-              }
+              showPreviewForLink(link);
             }, 500);
           });
           previewRoot.addEventListener("mouseout", function (e) {
             const link = e.target.closest("a[href]");
             if (!link) return;
+            if (
+              e.relatedTarget &&
+              e.relatedTarget.closest &&
+              (e.relatedTarget.closest("a[href]") === link ||
+                preview.contains(e.relatedTarget))
+            ) {
+              return;
+            }
             if (activeLink === link) activeLink = null;
             window.clearTimeout(hoverTimer);
-            hidePreview();
+            scheduleHidePreview();
+          });
+          previewRoot.addEventListener("focusin", function (e) {
+            const link = e.target.closest && e.target.closest("a[href]");
+            if (!link || !previewRoot.contains(link)) return;
+            if (link.classList.contains("heading-anchor")) return;
+            activeLink = link;
+            window.clearTimeout(hidePreviewTimer);
+            window.clearTimeout(hoverTimer);
+            hoverTimer = window.setTimeout(function () {
+              if (activeLink !== link) return;
+              showPreviewForLink(link);
+            }, 350);
+          });
+          previewRoot.addEventListener("focusout", function () {
+            activeLink = null;
+            window.clearTimeout(hoverTimer);
+            scheduleHidePreview();
+          });
+          preview.addEventListener("mouseenter", function () {
+            window.clearTimeout(hidePreviewTimer);
+          });
+          preview.addEventListener("mouseleave", scheduleHidePreview);
+          document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && preview.classList.contains("is-visible")) {
+              window.clearTimeout(hoverTimer);
+              window.clearTimeout(hidePreviewTimer);
+              hidePreview();
+            }
           });
           window.addEventListener("scroll", hidePreview, { passive: true });
         })();
@@ -32431,6 +32739,7 @@ Return JSON only.`;
     <!-- Chat FAB -->
     <button
       id="chatFab"
+      type="button"
       class="chat-fab"
       title="Ask about this document"
       aria-label="Open document Q&A"
@@ -32446,6 +32755,7 @@ Return JSON only.`;
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+        aria-hidden="true"
       >
         <path
           d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
@@ -32474,6 +32784,7 @@ Return JSON only.`;
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
+          aria-hidden="true"
         >
           <path
             d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
@@ -32482,6 +32793,7 @@ Return JSON only.`;
         <span id="chatTitle" class="chat-header-title">Document Q&A</span>
         <button
           id="chatSettingsBtn"
+          type="button"
           class="chat-header-btn"
           title="AI settings"
           aria-label="AI settings"
@@ -32495,6 +32807,7 @@ Return JSON only.`;
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <circle cx="12" cy="12" r="3" />
             <path
@@ -32504,6 +32817,7 @@ Return JSON only.`;
         </button>
         <button
           id="chatCloseBtn"
+          type="button"
           class="chat-header-btn"
           title="Close"
           aria-label="Close chat"
@@ -32517,6 +32831,7 @@ Return JSON only.`;
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -32576,6 +32891,7 @@ Return JSON only.`;
             <span class="chat-input-hint">↵ send · shift+↵ newline</span>
             <button
               id="chatSendBtn"
+              type="button"
               class="chat-send-btn"
               title="Send"
               aria-label="Send"
@@ -32590,6 +32906,7 @@ Return JSON only.`;
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
+                aria-hidden="true"
               >
                 <line x1="22" y1="2" x2="11" y2="13" />
                 <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -32651,7 +32968,8 @@ Return JSON only.`;
               class="gs-seg-btn"
               id="gsSegOllama"
               role="tab"
-              aria-pressed="true"
+              aria-selected="true"
+              tabindex="0"
               aria-controls="gsCardOllama"
               data-provider="ollama"
             >
@@ -32676,7 +32994,8 @@ Return JSON only.`;
               class="gs-seg-btn"
               id="gsSegGroq"
               role="tab"
-              aria-pressed="false"
+              aria-selected="false"
+              tabindex="-1"
               aria-controls="gsCardGroq"
               data-provider="groq"
             >
@@ -32699,7 +33018,8 @@ Return JSON only.`;
               class="gs-seg-btn"
               id="gsSegOpenRouter"
               role="tab"
-              aria-pressed="false"
+              aria-selected="false"
+              tabindex="-1"
               aria-controls="gsCardOpenRouter"
               data-provider="openrouter"
             >
@@ -32784,7 +33104,7 @@ Return JSON only.`;
               <button type="button" id="gsTestOllama" class="gs-test-btn">
                 Test connection
               </button>
-              <span id="gsTestOllamaResult" class="gs-test-result"></span>
+              <span id="gsTestOllamaResult" class="gs-test-result" role="status" aria-live="polite"></span>
             </div>
             <div id="gsOllamaHelp" class="gs-help" aria-live="polite"></div>
           </div>
@@ -32905,7 +33225,7 @@ Return JSON only.`;
               <button type="button" id="gsTestGroq" class="gs-test-btn">
                 Test connection
               </button>
-              <span id="gsTestGroqResult" class="gs-test-result"></span>
+              <span id="gsTestGroqResult" class="gs-test-result" role="status" aria-live="polite"></span>
             </div>
           </div>
 
@@ -33024,7 +33344,7 @@ Return JSON only.`;
               <button type="button" id="gsTestOpenRouter" class="gs-test-btn">
                 Test connection
               </button>
-              <span id="gsTestOpenRouterResult" class="gs-test-result"></span>
+              <span id="gsTestOpenRouterResult" class="gs-test-result" role="status" aria-live="polite"></span>
             </div>
           </div>
         </section>
@@ -33033,13 +33353,13 @@ Return JSON only.`;
       <footer class="gs-foot">
         Changes save automatically. AI config is shared across chat, mindmap
         and summary.
-        <div style="margin-top: 12px; font-size: 11px; opacity: 0.5">
+        <div style="margin-top: 8px; font-size: 11px; color: var(--fg-subtle)">
           Built by
           <a
             href="https://anees.xyz"
             target="_blank"
             rel="noopener"
-            style="color: inherit; text-decoration: underline"
+            style="display: inline-flex; align-items: center; min-height: 24px; color: inherit; text-decoration: underline"
             >Anees</a
           >
         </div>
@@ -33175,7 +33495,8 @@ Return JSON only.`;
         function updateSegmented() {
           PROVIDER_IDS.forEach(function (id) {
             const viewed = id === viewedProvider;
-            ui[id].seg.setAttribute("aria-pressed", String(viewed));
+            ui[id].seg.setAttribute("aria-selected", String(viewed));
+            ui[id].seg.tabIndex = viewed ? 0 : -1;
             ui[id].card.hidden = !viewed;
           });
           // Restart the card intro animation so the swap feels deliberate.
@@ -33232,9 +33553,27 @@ Return JSON only.`;
           renderAll();
         }
 
-        PROVIDER_IDS.forEach(function (id) {
+        PROVIDER_IDS.forEach(function (id, index) {
           ui[id].seg.addEventListener("click", function () {
             viewProvider(id);
+          });
+          ui[id].seg.addEventListener("keydown", function (event) {
+            let nextIndex = -1;
+            if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+              nextIndex = (index + 1) % PROVIDER_IDS.length;
+            } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+              nextIndex =
+                (index - 1 + PROVIDER_IDS.length) % PROVIDER_IDS.length;
+            } else if (event.key === "Home") {
+              nextIndex = 0;
+            } else if (event.key === "End") {
+              nextIndex = PROVIDER_IDS.length - 1;
+            }
+            if (nextIndex < 0) return;
+            event.preventDefault();
+            const nextId = PROVIDER_IDS[nextIndex];
+            viewProvider(nextId);
+            ui[nextId].seg.focus();
           });
           ui[id].activate.addEventListener("click", function () {
             activateProvider(id);
@@ -33794,7 +34133,17 @@ Return JSON only.`;
             }
           }, 260);
           openBtn.setAttribute("aria-expanded", "false");
-          const target = returnFocusEl || lastFocused || openBtn;
+          const isVisibleTarget = function (el) {
+            return Boolean(el && !el.hidden && el.offsetParent !== null);
+          };
+          const target =
+            [
+              returnFocusEl,
+              lastFocused,
+              openBtn,
+              document.getElementById("toolbarMenuBtn"),
+              document.getElementById("mvMoreBtn"),
+            ].find(isVisibleTarget) || null;
           if (target && typeof target.focus === "function") target.focus();
         }
 
@@ -35954,6 +36303,9 @@ Return JSON only.`;
           toolbar.classList.remove("visible");
           toolbar.classList.remove("et-link-mode");
           toolbar.classList.remove("et-arrow-up");
+          toolbar.hidden = true;
+          toolbar.style.left = "0px";
+          toolbar.style.top = "0px";
           pendingLinkRange = null;
           mirror.textContent = "";
         }
@@ -36313,22 +36665,21 @@ Return JSON only.`;
 
         // ---------- Event wiring ----------
         toolbar.addEventListener("mousedown", function (e) {
+          if (e.target !== linkInput) {
+            e.preventDefault(); // keep editor focus & selection
+          }
+        });
+
+        toolbar.addEventListener("click", function (e) {
           const btn = e.target.closest("button[data-et-action]");
-          if (btn) {
-            e.preventDefault(); // keep editor focus
-            const action = btn.dataset.etAction;
-            if (action === "link-cancel") {
-              cancelLink();
-              return;
-            }
-            runAction(action);
+          if (!btn) return;
+          e.preventDefault();
+          const action = btn.dataset.etAction;
+          if (action === "link-cancel") {
+            cancelLink();
             return;
           }
-          // Clicks on the input or elsewhere in link mode should not steal focus
-          // from the input; clicks on the toolbar background should not blur editor.
-          if (e.target !== linkInput) {
-            e.preventDefault();
-          }
+          runAction(action);
         });
 
         linkInput.addEventListener("keydown", function (e) {
@@ -36426,7 +36777,7 @@ Return JSON only.`;
       })();
     </script>
 
-    <script src="assets/visual-block-menu.js?v=17"></script>
+    <script src="assets/visual-block-menu.js?v=18"></script>
     <!-- Keeps the toolbar's Read/Edit segment visually in sync
          with body.edit-mode-active / body.mindmap-open. -->
     <script src="assets/toolbar-sync.js?v=3"></script>

@@ -52,6 +52,7 @@
 
     const menu = document.createElement("div");
     const mirror = document.createElement("div");
+    const liveStatus = document.createElement("div");
     let context = null;
     let commands = [];
     let menuSections = [];
@@ -72,8 +73,13 @@
 
     mirror.setAttribute("aria-hidden", "true");
     mirror.className = "visual-block-caret-mirror";
+    liveStatus.className = "visually-hidden";
+    liveStatus.setAttribute("role", "status");
+    liveStatus.setAttribute("aria-live", "polite");
+    liveStatus.setAttribute("aria-atomic", "true");
     document.body.appendChild(mirror);
     document.body.appendChild(menu);
+    document.body.appendChild(liveStatus);
 
     function isEditMode() {
       return mainEl.classList.contains("edit-mode");
@@ -125,10 +131,19 @@
       };
     }
 
+    function announceActiveOption() {
+      const command = commands[activeIndex];
+      if (!command) {
+        liveStatus.textContent = "No matching blocks";
+        return;
+      }
+      liveStatus.textContent =
+        command.title + ". " + command.description + " (" + (activeIndex + 1) + " of " + commands.length + ")";
+    }
+
     function clearEditorMenuAria() {
       editor.removeAttribute("aria-controls");
-      editor.removeAttribute("aria-expanded");
-      editor.removeAttribute("aria-activedescendant");
+      liveStatus.textContent = "";
     }
 
     function hideMenu(options) {
@@ -351,17 +366,26 @@
       if (!commands.length) {
         const empty = document.createElement("div");
         empty.className = "visual-block-menu__empty";
+        empty.setAttribute("role", "option");
+        empty.setAttribute("aria-disabled", "true");
+        empty.setAttribute("aria-selected", "false");
         empty.textContent = "No matching blocks";
         menu.appendChild(empty);
         return;
       }
 
       let flatIndex = 0;
-      menuSections.forEach(function (section) {
+      menuSections.forEach(function (section, sectionIndex) {
+        const groupWrap = document.createElement("div");
+        groupWrap.setAttribute("role", "group");
         const heading = document.createElement("div");
+        const headingId = "visualBlockSection-" + sectionIndex;
+        heading.id = headingId;
         heading.className = "visual-block-menu__section";
+        heading.setAttribute("role", "presentation");
         heading.textContent = section.title;
-        menu.appendChild(heading);
+        groupWrap.setAttribute("aria-labelledby", headingId);
+        groupWrap.appendChild(heading);
 
         section.commands.forEach(function (command) {
           const row = document.createElement("div");
@@ -395,9 +419,11 @@
           row.title = command.description;
           row.appendChild(icon);
           row.appendChild(title);
-          menu.appendChild(row);
+          groupWrap.appendChild(row);
           flatIndex += 1;
         });
+
+        menu.appendChild(groupWrap);
       });
     }
 
@@ -509,12 +535,7 @@
       menu.hidden = false;
       menu.classList.add("is-open");
       editor.setAttribute("aria-controls", MENU_ID);
-      editor.setAttribute("aria-expanded", "true");
-      if (commands.length) {
-        editor.setAttribute("aria-activedescendant", ACTIVE_OPTION_ID);
-      } else {
-        editor.removeAttribute("aria-activedescendant");
-      }
+      announceActiveOption();
       schedulePosition();
     }
 
@@ -522,6 +543,7 @@
       if (!commands.length) return;
       activeIndex = clamp(nextIndex, 0, commands.length - 1);
       renderMenu();
+      announceActiveOption();
       schedulePosition();
 
       const activeEl = menu.querySelector('[aria-selected="true"]');
@@ -649,6 +671,13 @@
     });
 
     menu.addEventListener("mousedown", function (event) {
+      const item = event.target.closest(".visual-block-menu__item");
+      if (!item) return;
+      event.preventDefault();
+      event.stopPropagation();
+    });
+
+    menu.addEventListener("click", function (event) {
       const item = event.target.closest(".visual-block-menu__item");
       if (!item) return;
       event.preventDefault();
