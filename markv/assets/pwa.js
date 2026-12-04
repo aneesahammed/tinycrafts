@@ -6,18 +6,23 @@
   var PRIMARY_HANDLE_STORE = "handles";
   var PRIMARY_HANDLE_KEY = "primary-file";
   var PRIMARY_HANDLE_SESSION_KEY = "markv-pwa-primary-handle";
-  var UPDATE_TOAST_ID = "pwaUpdateToast";
-  var UPDATE_TOAST_ACTION_ID = "pwaUpdateToastAction";
-  var UPDATE_TOAST_DISMISS_ID = "pwaUpdateToastDismiss";
-  var UPDATE_TOAST_TITLE_ID = "pwaUpdateToastTitle";
   var BACKGROUND_SYNC_TAG = "markv-flush-queue";
 
   var pendingSharedContent = parsePendingSharedContent();
   var appReady = false;
   var restoreInFlight = false;
-  var controllerRefreshPending = false;
-  var controllerRefreshRequested = false;
-  var updateToastHideTimer = 0;
+  // Quiet updates: MarkV never asks people to refresh. A waiting version is
+  // applied only while every MarkV tab is hidden and idle (sw.js checks them
+  // all), and each tab reloads itself only while it is hidden and idle.
+  var UPDATE_RETRY_MS = 60 * 1000;
+  var UPDATE_CHECK_MS = 30 * 60 * 1000;
+  var swRegistration = null;
+  var hadController = false;
+  var reloadPending = false;
+  var reloading = false;
+  var retryTimer = 0;
+  var lastUpdateCheck = Date.now();
+  var pendingWorkChecks = [];
 
   function readSessionValue(key) {
     try {
@@ -211,120 +216,109 @@
     });
   }
 
-  function getUpdateToast() {
-    return document.getElementById(UPDATE_TOAST_ID);
-  }
-
-  function getUpdateToastAction() {
-    return document.getElementById(UPDATE_TOAST_ACTION_ID);
-  }
-
-  function getUpdateToastDismiss() {
-    return document.getElementById(UPDATE_TOAST_DISMISS_ID);
-  }
-
-  function getUpdateToastTitle() {
-    return document.getElementById(UPDATE_TOAST_TITLE_ID);
-  }
-
-  function hideUpdateToast(immediate) {
-    var toast = getUpdateToast();
-    var action = getUpdateToastAction();
-    if (!toast) return;
-
-    window.clearTimeout(updateToastHideTimer);
-    toast.classList.remove("is-visible");
-    if (action) {
-      action.disabled = false;
-      action.textContent = "Refresh";
+  // What would a reload cut off in this tab? "" means nothing. Each part of
+  // the app registers its own check with MarkVPWA.addPendingWorkCheck.
+  function pendingWork() {
+    for (var i = 0; i < pendingWorkChecks.length; i++) {
+      try {
+        var reason = String(pendingWorkChecks[i]() || "");
+        if (reason) return reason;
+      } catch (error) {
+        console.warn("[pwa] pending work check failed", error);
+        return "unknown";
+      }
     }
+    return "";
+  }
 
-    if (immediate) {
-      toast.hidden = true;
+  function isIdleInBackground() {
+    return document.visibilityState === "hidden" && !pendingWork();
+  }
+
+  // sw.js asks every tab before a new version takes over. Drafts are saved
+  // before answering, so the reload that follows loses nothing.
+  function answerIdleCheck(event) {
+    var data = event.data;
+    var port = event.ports && event.ports[0];
+    if (!data || data.type !== "UPDATE_IDLE_CHECK" || !port) return;
+    if (!isIdleInBackground()) {
+      port.postMessage({ idle: false });
       return;
     }
-
-    updateToastHideTimer = window.setTimeout(function () {
-      toast.hidden = true;
-    }, 240);
+    Promise.resolve(requestLifecycleFlush("update")).then(function () {
+      port.postMessage({ idle: isIdleInBackground() });
+    });
   }
 
-  function showUpdateToast(registration) {
-    var toast = getUpdateToast();
-    var action = getUpdateToastAction();
-    var dismiss = getUpdateToastDismiss();
-    var title = getUpdateToastTitle();
-    if (!toast || !action || !dismiss) return;
+  function requestQuietUpdate() {
+    var waiting = swRegistration && swRegistration.waiting;
+    if (!waiting || !navigator.serviceWorker.controller) return;
+    if (!isIdleInBackground()) return;
+    waiting.postMessage({ type: "ACTIVATE_WHEN_IDLE" });
+  }
 
-    window.clearTimeout(updateToastHideTimer);
-    toast.hidden = false;
-    if (title) {
-      title.textContent = "A newer build is ready.";
-    }
-    action.disabled = false;
-    action.textContent = "Refresh";
-    action.onclick = function () {
-      if (!registration.waiting) return;
-      action.disabled = true;
-      action.textContent = "Refreshing...";
-      Promise.resolve(requestLifecycleFlush("update")).then(function () {
-        if (!registration.waiting) {
-          hideUpdateToast(true);
-          return;
+  // This page still runs the old version under the new worker.
+  function reloadWhenIdle() {
+    if (!reloadPending || reloading || !isIdleInBackground()) return;
+    reloading = true;
+    Promise.resolve(requestLifecycleFlush("update")).then(function () {
+      if (isIdleInBackground()) {
+        var hooks = getHooks();
+        if (hooks && typeof hooks.saveViewForReload === "function") {
+          try {
+            hooks.saveViewForReload();
+          } catch (error) {
+            console.warn("[pwa] saving the view failed", error);
+          }
         }
-        controllerRefreshRequested = true;
-        registration.waiting.postMessage({ type: "SKIP_WAITING" });
-      });
-    };
-    dismiss.onclick = function () {
-      hideUpdateToast(false);
-    };
-    requestAnimationFrame(function () {
-      toast.classList.add("is-visible");
+        window.location.reload();
+      } else {
+        reloading = false;
+      }
     });
   }
 
-  function wireUpdateToast() {
-    var dismiss = getUpdateToastDismiss();
-    if (!dismiss || dismiss.dataset.pwaWired === "true") return;
-    dismiss.dataset.pwaWired = "true";
-    dismiss.addEventListener("click", function () {
-      hideUpdateToast(false);
-    });
+  function checkForUpdate() {
+    if (!swRegistration || Date.now() - lastUpdateCheck < UPDATE_CHECK_MS) return;
+    lastUpdateCheck = Date.now();
+    Promise.resolve(swRegistration.update()).catch(function () {});
+  }
+
+  // While hidden, keep trying: an answer may be "busy" now and idle later.
+  function onHidden() {
+    window.clearTimeout(retryTimer);
+    if (document.visibilityState !== "hidden") return;
+    reloadWhenIdle();
+    requestQuietUpdate();
+    checkForUpdate();
+    retryTimer = window.setTimeout(onHidden, UPDATE_RETRY_MS);
   }
 
   function wireServiceWorkerLifecycle(registration) {
-    if (!registration) return;
-
-    if (registration.waiting && navigator.serviceWorker.controller) {
-      showUpdateToast(registration);
-    } else {
-      hideUpdateToast(true);
-    }
+    if (!registration || swRegistration) return;
+    swRegistration = registration;
 
     registration.addEventListener("updatefound", function () {
       var installing = registration.installing;
       if (!installing) return;
       installing.addEventListener("statechange", function () {
-        if (
-          installing.state === "installed" &&
-          navigator.serviceWorker &&
-          navigator.serviceWorker.controller
-        ) {
-          showUpdateToast(registration);
-        }
+        if (installing.state === "installed") requestQuietUpdate();
       });
     });
 
-    if (wireServiceWorkerLifecycle.didBindController) return;
+    navigator.serviceWorker.addEventListener("message", answerIdleCheck);
     navigator.serviceWorker.addEventListener("controllerchange", function () {
-      // clients.claim() also fires on the very first install. Adopting that
-      // worker needs no navigation; only this tab's Refresh action reloads it.
-      if (!controllerRefreshRequested || controllerRefreshPending) return;
-      controllerRefreshPending = true;
-      window.location.reload();
+      // clients.claim() also fires this on the very first install; that
+      // page is already the current version and needs no reload.
+      if (!hadController) {
+        hadController = true;
+        return;
+      }
+      reloadPending = true;
+      reloadWhenIdle();
     });
-    wireServiceWorkerLifecycle.didBindController = true;
+    document.addEventListener("visibilitychange", onHidden);
+    onHidden();
   }
 
   function registerBackgroundSync(registration) {
@@ -386,7 +380,9 @@
   }
 
   function initAfterLoad() {
-    wireUpdateToast();
+    hadController = Boolean(
+      navigator.serviceWorker && navigator.serviceWorker.controller,
+    );
     registerServiceWorker();
     restorePrimaryHandleIfEligible();
   }
@@ -400,6 +396,11 @@
   window.MarkVPWA.shouldRestorePrimaryFileHandle = shouldRestorePrimaryHandle;
   window.MarkVPWA.rememberPrimaryFileHandle = rememberPrimaryFileHandle;
   window.MarkVPWA.forgetPrimaryFileHandle = forgetPrimaryFileHandle;
+  // What a reload would interrupt right now, or "": for debugging and tests.
+  window.MarkVPWA.pendingWork = pendingWork;
+  window.MarkVPWA.addPendingWorkCheck = function (check) {
+    if (typeof check === "function") pendingWorkChecks.push(check);
+  };
 
   document.addEventListener("markv:ready", function () {
     appReady = true;

@@ -41,8 +41,30 @@ class SWRequest extends Request {
   }
 }
 
-function worker() {
+class FakeChannel {
+  constructor() {
+    this.port1 = { onmessage: null };
+    this.port2 = { postMessage: (data) => this.port1.onmessage({ data }) };
+  }
+}
+
+// answer: true (hidden and idle), false (busy) or undefined (never answers).
+function tab(path, answer, frameType = "top-level") {
+  const asked = [];
+  return {
+    url: absolute(path),
+    frameType,
+    asked,
+    postMessage(data, [port]) {
+      asked.push(data.type);
+      if (answer !== undefined) port.postMessage({ idle: answer });
+    },
+  };
+}
+
+function worker({ tabs = [] } = {}) {
   const stores = new Map();
+  let skipped = 0;
   const handlers = {};
   const net = {
     offline: false,
@@ -93,8 +115,10 @@ function worker() {
   };
   const self = {
     location: new URL(SW_URL),
-    clients: { claim: async () => {} },
-    skipWaiting() {},
+    clients: { claim: async () => {}, matchAll: async () => tabs },
+    skipWaiting() {
+      skipped++;
+    },
     addEventListener(type, handler) {
       handlers[type] = handler;
     },
@@ -106,8 +130,18 @@ function worker() {
     Request: SWRequest,
     Response,
     URL,
+    MessageChannel: FakeChannel,
+    // A tab that never answers times out on the next turn, not after 1.5s.
+    setTimeout: (fn) => setImmediate(fn),
+    clearTimeout: (handle) => clearImmediate(handle),
     console: { warn() {}, log() {}, error() {} },
   });
+
+  async function message(type) {
+    const waits = [];
+    handlers.message({ data: { type }, waitUntil: (promise) => waits.push(promise) });
+    await Promise.all(waits);
+  }
 
   async function lifecycle(type) {
     const waits = [];
@@ -146,7 +180,7 @@ function worker() {
     return "markv-shell-" + source.match(/CACHE_VERSION = "([^"]+)"/)[1];
   }
 
-  return { net, stores, lifecycle, request, shellText, shellName };
+  return { net, stores, lifecycle, request, shellText, shellName, message, skipped: () => skipped };
 }
 
 test("install precaches the app page and the preview frame page", async () => {
@@ -252,4 +286,40 @@ test("activation removes caches from earlier versions", async () => {
   assert.ok(!names.includes("markv-shell-v1"));
   assert.ok(!names.includes("markv-runtime-v1"));
   assert.ok(names.includes(sw.shellName()));
+});
+
+test("an update activates once every MarkV tab is hidden and idle", async () => {
+  const tabs = [tab("/markv/", true), tab("/markv/index.html?title=x", true)];
+  const others = [tab("/markv/changelog/", undefined), tab("/markv/html-preview.html", undefined, "nested")];
+  const sw = worker({ tabs: [...tabs, ...others] });
+  await sw.message("ACTIVATE_WHEN_IDLE");
+  assert.equal(sw.skipped(), 1);
+  assert.deepEqual(tabs.map((t) => t.asked), [["UPDATE_IDLE_CHECK"], ["UPDATE_IDLE_CHECK"]]);
+  assert.deepEqual(others.map((t) => t.asked), [[], []], "only MarkV app tabs are asked");
+});
+
+test("an update waits while any MarkV tab is busy or visible", async () => {
+  const sw = worker({ tabs: [tab("/markv/", true), tab("/markv/", false)] });
+  await sw.message("ACTIVATE_WHEN_IDLE");
+  assert.equal(sw.skipped(), 0);
+});
+
+test("a tab that cannot answer, such as an older build, holds the update back", async () => {
+  const sw = worker({ tabs: [tab("/markv/", true), tab("/markv/", undefined)] });
+  await sw.message("ACTIVATE_WHEN_IDLE");
+  assert.equal(sw.skipped(), 0);
+});
+
+test("requests that arrive together share one round of questions", async () => {
+  const only = tab("/markv/", true);
+  const sw = worker({ tabs: [only] });
+  await Promise.all([sw.message("ACTIVATE_WHEN_IDLE"), sw.message("ACTIVATE_WHEN_IDLE")]);
+  assert.deepEqual(only.asked, ["UPDATE_IDLE_CHECK"]);
+  assert.equal(sw.skipped(), 1);
+});
+
+test("an older page's Refresh button still activates the update", async () => {
+  const sw = worker();
+  await sw.message("SKIP_WAITING");
+  assert.equal(sw.skipped(), 1);
 });

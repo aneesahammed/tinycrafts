@@ -23,6 +23,18 @@ PDF preparation, delayed navigation, draft recovery, and cached offline startup.
 Print and picker boundaries are intercepted; no files are opened or exported.
 The local server, browser, and temporary state are cleaned up after the run.
 
+Run the quiet-update browser check the same way:
+
+```sh
+node tests/quiet-update.browser.cjs
+```
+
+It publishes stand-in releases of `sw.js` and checks that a new version waits
+while any MarkV tab is visible, busy or holding unsaved edits, then takes over
+once every tab is hidden and idle, reloading each tab once and keeping its
+document, mode and reading place. `pwa-lifecycle.test.cjs` and
+`service-worker.test.cjs` cover the same rules against controlled I/O.
+
 The Node onboarding tests exercise the startup coordinator, document request
 ordering, and service-worker activation/update events against controlled I/O.
 

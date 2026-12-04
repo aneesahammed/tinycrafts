@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v83";
+const CACHE_VERSION = "v84";
 const SHELL_CACHE = `markv-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `markv-runtime-${CACHE_VERSION}`;
 const NAVIGATION_FALLBACK = "./index.html";
@@ -22,7 +22,7 @@ const SHELL_ASSETS = [
   "./assets/csv-sheet.js?v=1",
   "./assets/ai-help.js?v=1",
   "./assets/visual-block-menu.js?v=17",
-  "./assets/pwa.js?v=2",
+  "./assets/pwa.js?v=3",
   "./assets/welcome.js?v=9",
   "./assets/welcome.css?v=6",
   "./assets/welcome.md?v=3",
@@ -267,8 +267,50 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+// A new version takes over only when every open MarkV tab says it is hidden
+// and has nothing in progress: activation deletes the old caches, so a tab
+// still running the old page must be able to reload straight away. A tab
+// that can't answer (an older build, a frozen tab) counts as busy.
+const IDLE_REPLY_MS = 1500;
+let idleActivation = null;
+
+function askTabIfIdle(client) {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(false), IDLE_REPLY_MS);
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer);
+      resolve(Boolean(event.data && event.data.idle === true));
+    };
+    client.postMessage({ type: "UPDATE_IDLE_CHECK" }, [channel.port2]);
+  });
+}
+
+async function activateIfEveryTabIdle() {
+  const clients = await self.clients.matchAll({
+    type: "window",
+    includeUncontrolled: true,
+  });
+  const tabs = clients.filter(
+    (client) =>
+      client.frameType !== "nested" && APP_SHELL_URLS.has(navigationKey(client)),
+  );
+  const answers = await Promise.all(tabs.map(askTabIfIdle));
+  if (tabs.length && answers.every(Boolean)) await self.skipWaiting();
+}
+
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
+  const type = event.data && event.data.type;
+  if (type === "ACTIVATE_WHEN_IDLE") {
+    idleActivation =
+      idleActivation ||
+      activateIfEveryTabIdle().finally(() => {
+        idleActivation = null;
+      });
+    event.waitUntil(idleActivation);
+  } else if (type === "SKIP_WAITING") {
+    // ponytail: only pages from builds before quiet updates send this (their
+    // Refresh button). Drop it once those builds are gone.
     self.skipWaiting();
   }
 });
