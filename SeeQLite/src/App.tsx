@@ -72,6 +72,10 @@ function SqlEditorFallback({ value, onChange, onRun, onPlan, onFormat }: SqlEdit
   return <textarea ref={textarea} aria-label="SQL query" value={value} onChange={(event) => onChange(event.target.value)} onKeyDown={(event) => { if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyF') { event.preventDefault(); onFormat(); return; } if (!(event.ctrlKey || event.metaKey) || event.key !== 'Enter') return; restoreFocus.current = true; event.preventDefault(); if (event.shiftKey) onPlan(); else onRun(); }} spellCheck={false} />;
 }
 
+function ChevronIcon() {
+  return <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
 function RunIcon() {
   return <svg className="action-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 4 9 6-9 6V4Z" strokeLinejoin="round" /></svg>;
 }
@@ -138,7 +142,10 @@ export function App() {
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
 
   useEffect(() => () => client.terminate('SeeQLite was closed.'), [client]);
-  useEffect(() => { document.documentElement.toggleAttribute('data-dark', darkTheme); }, [darkTheme]);
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-dark', darkTheme);
+    document.documentElement.dataset.theme = darkTheme ? 'dark' : 'light'; // the Pond palette keys off data-theme
+  }, [darkTheme]);
   useEffect(() => () => {
     delete document.body.dataset.railResizing;
   }, []);
@@ -538,7 +545,7 @@ export function App() {
               <summary className="db-pill" aria-label={`Database ${fileName}. Open database menu`}>
                 <span className={busy ? 'db-dot busy' : 'db-dot ok'} aria-hidden="true" />
                 <strong dir="auto" title={fileName}>{fileName}</strong>
-                <span className="db-caret" aria-hidden="true">▾</span>
+                <span className="db-caret" aria-hidden="true"><ChevronIcon /></span>
               </summary>
               <div className="db-menu-list">
                 {capabilities.ok ? <button className="db-menu-item" onClick={() => { closeDbMenu(); fileInput.current?.click(); }} disabled={busy}>Open another database</button> : null}
@@ -596,16 +603,16 @@ export function App() {
                   <div className="output-pane">
                     <div className="result-panel" role="region" aria-label="Query results">
                       <div className="result-heading"><span className="label">Results</span><span className="result-status"><span className={busy ? 'dot busy' : result ? 'dot ok' : 'dot'} aria-hidden="true" />{busy ? 'Running…' : result ? `${result.returnedRows} row${result.returnedRows === 1 ? '' : 's'} · ${result.columns.length} col${result.columns.length === 1 ? '' : 's'}` : 'Ready'}</span><span className="result-meta">{result?.truncated ? truncationLabel(result.truncationReason) : ''}</span></div>
-                      {result ? <ResultTable result={result} /> : <div className="empty-result"><span className="empty-glyph" aria-hidden="true">⌁</span><p>Select a table to inspect it, or run a SELECT.</p></div>}
+                      {result ? <ResultTable result={result} /> : <div className="empty-result"><span className="empty-glyph" aria-hidden="true"><RunIcon /></span><p>Select a table to inspect it, or run a SELECT.</p></div>}
                     </div>
-                    {planResult ? <div className="result-panel plan-panel"><div className="result-heading"><span className="label">QUERY PLAN</span><button className="quiet-button" onClick={() => setPlanResult(null)}>Hide query plan</button></div><PlanTree result={planResult} /></div> : null}
-                    {result ? <div className="export-actions"><span className="label">EXPORT RESULT</span><button className="quiet-button" onClick={() => downloadResult(result, 'csv')}>Download CSV</button><button className="quiet-button" onClick={() => downloadResult(result, 'json')}>Download JSON</button></div> : null}
+                    {planResult ? <div className="result-panel plan-panel"><div className="result-heading"><span className="label">Query plan</span><button className="quiet-button" onClick={() => setPlanResult(null)}>Hide query plan</button></div><PlanTree result={planResult} /></div> : null}
+                    {result ? <div className="export-actions"><span className="label">Export result</span><button className="quiet-button" onClick={() => downloadResult(result, 'csv')}>Download CSV</button><button className="quiet-button" onClick={() => downloadResult(result, 'json')}>Download JSON</button></div> : null}
                     <QueryHistory items={history} onChoose={setEditorQuery} onDelete={(at) => { const next = history.filter((item) => item.at !== at); setHistory(next); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(next)); } catch { /* storage is optional */ } }} onClear={clearHistory} />
                   </div>
                 </div>
               ) : view === 'schema' ? (
                 <div id="schema-panel" className="schema-pane" role="tabpanel" aria-labelledby="schema-tab">
-                  {selectedTable ? <TableDetails table={selectedTable} catalog={catalog} detail={tableDetails[selectedTable.name]} /> : <div className="schema-empty"><span className="empty-glyph" aria-hidden="true">▤</span><p>Select a table on the left to inspect its columns, indexes, and keys.</p></div>}
+                  {selectedTable ? <TableDetails table={selectedTable} catalog={catalog} detail={tableDetails[selectedTable.name]} /> : <div className="schema-empty"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="column" /></span><p>Select a table on the left to inspect its columns, indexes, and keys.</p></div>}
                 </div>
               ) : (
                 <div id="diagram-panel" className="diagram-panel" role="tabpanel" aria-labelledby="diagram-tab"><ErCanvas catalog={visibleCatalog} objectFilter={diagramObjectFilter} selectedTableName={selectedTable?.name ?? null} onObjectFilterChange={setDiagramObjectFilter} onSelectTable={(table) => void selectTable(table)} /></div>
@@ -614,14 +621,14 @@ export function App() {
             <aside id="object-inspector" className={`inspector-rail${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}>
               <InspectorToggle collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed((value) => !value)} />
               <div className="inspector-heading"><span className="label">{view === 'diagram' ? 'Relationships' : 'Inspector'}</span><h2>{view === 'diagram' ? 'Declared relationships' : selectedTable ? selectedTable.name : 'Nothing selected'}</h2>{selectedTable && view !== 'diagram' ? <span className="inspector-kind">{selectedTable.kind}</span> : null}</div>
-              {view === 'diagram' ? <RelationshipList catalog={diagramCatalog ?? catalog} selected={selectedTable?.name ?? null} onSelectTable={(table) => void selectTable(table)} onGenerateJoin={generateJoin} /> : selectedTable ? view === 'schema' ? <InspectorSummary table={selectedTable} onOpenQuery={() => setView('query')} /> : <TableDetails table={selectedTable} catalog={catalog} detail={tableDetails[selectedTable.name]} /> : <div className="inspector-empty"><span className="empty-glyph" aria-hidden="true">◎</span><p>Select a table to see its columns, indexes, and relationships here.</p></div>}
+              {view === 'diagram' ? <RelationshipList catalog={diagramCatalog ?? catalog} selected={selectedTable?.name ?? null} onSelectTable={(table) => void selectTable(table)} onGenerateJoin={generateJoin} /> : selectedTable ? view === 'schema' ? <InspectorSummary table={selectedTable} onOpenQuery={() => setView('query')} /> : <TableDetails table={selectedTable} catalog={catalog} detail={tableDetails[selectedTable.name]} /> : <div className="inspector-empty"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>Select a table to see its columns, indexes, and relationships here.</p></div>}
             </aside>
           </>
         ) : (
           <>
-            <aside className="catalog-rail empty-rail" aria-label="Explorer" onPointerDown={(event) => beginRailResize('catalog', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><div className="rail-title"><h2>Explorer</h2></div><div className="empty-rail-content"><span className="empty-glyph" aria-hidden="true">▦</span><p>Open a database to browse its tables, views, and relationships.</p></div><div className="rail-footer"><button className="quiet-button rail-open" onClick={() => fileInput.current?.click()} disabled={busy}>New database</button></div></aside>
-            <section className="work-main empty-workspace" aria-label="Database workspace"><div className="empty-workspace-toolbar"><span className="label">Workspace</span><span>Local SQLite</span></div><div className="empty-workspace-body"><p className="eyebrow">Ready when you are</p><h1>Open a SQLite database</h1><p className="lede">Explore its shape, run read-only SQL, and understand relationships without uploading a byte.</p><div className="privacy-note"><span className="status-dot" /> No server. No account. Your database stays in this browser tab.</div>{!capabilities.ok ? <div className="callout error" role="alert"><strong>Browser capability missing</strong><p>This browser needs {capabilities.missing.join(', ')} to run SeeQLite locally.</p></div> : <div className="open-zone" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}><div className="open-actions"><button className="primary-button" onClick={() => fileInput.current?.click()} disabled={busy}>{busy ? 'Working…' : 'Open SQLite database'}</button><button className="secondary-button" onClick={openSample} disabled={busy}>Try sample database</button></div><p className="helper">SQLite 3 files up to 512 MB. Drop one file anywhere in this workspace.</p></div>}<p className="intake-status" role="status" aria-live="polite">{status}</p></div></section>
-            <aside id="object-inspector" className={`inspector-rail empty-inspector${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><InspectorToggle collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed((value) => !value)} /><div className="inspector-heading"><span className="label">Inspector</span><h2>Nothing selected</h2></div><div className="inspector-empty"><span className="empty-glyph" aria-hidden="true">◎</span><p>After you choose a table, its columns, indexes, and relationships will appear here.</p></div></aside>
+            <aside className="catalog-rail empty-rail" aria-label="Explorer" onPointerDown={(event) => beginRailResize('catalog', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><div className="rail-title"><h2>Explorer</h2></div><div className="empty-rail-content"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>Open a database to browse its tables, views, and relationships.</p></div><div className="rail-footer"><button className="quiet-button rail-open" onClick={() => fileInput.current?.click()} disabled={busy}>New database</button></div></aside>
+            <section className="work-main empty-workspace" aria-label="Database workspace"><div className="empty-workspace-toolbar"><span className="label">Workspace</span><span>Local SQLite</span></div><div className="empty-workspace-body"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="storage" /></span><h1>Open a SQLite database</h1><p className="lede">Explore its shape, run read-only SQL, and understand relationships without uploading a byte.</p><div className="privacy-note"><span className="status-dot" /> No server. No account. Your database stays in this browser tab.</div>{!capabilities.ok ? <div className="callout error" role="alert"><strong>Browser capability missing</strong><p>This browser needs {capabilities.missing.join(', ')} to run SeeQLite locally.</p></div> : <div className="open-zone" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}><div className="open-actions"><button className="primary-button" onClick={() => fileInput.current?.click()} disabled={busy}>{busy ? 'Working…' : 'Open SQLite database'}</button><button className="secondary-button" onClick={openSample} disabled={busy}>Try sample database</button></div><p className="helper">SQLite 3 files up to 512 MB. Drop one file anywhere in this workspace.</p></div>}<p className="intake-status" role="status" aria-live="polite">{status}</p></div></section>
+            <aside id="object-inspector" className={`inspector-rail empty-inspector${inspectorCollapsed ? ' is-collapsed' : ''}`} aria-label="Object inspector" onPointerDown={(event) => beginRailResize('inspector', event)} onPointerMove={moveRailResize} onPointerUp={endRailResize} onPointerCancel={endRailResize}><InspectorToggle collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed((value) => !value)} /><div className="inspector-heading"><span className="label">Inspector</span><h2>Nothing selected</h2></div><div className="inspector-empty"><span className="empty-glyph" aria-hidden="true"><SchemaIcon kind="table" /></span><p>After you choose a table, its columns, indexes, and relationships will appear here.</p></div></aside>
           </>
         )}
       </main>

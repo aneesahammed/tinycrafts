@@ -20,16 +20,16 @@ type SqlEditorProps = {
 // Chrome (border, focus, sizing) belongs to the surrounding .editor-pane — the
 // editor itself only styles text, gutter, and selection.
 const editorTheme = EditorView.theme({
-  '&': { backgroundColor: 'var(--paper-3)', color: 'var(--ink)' },
+  '&': { backgroundColor: 'transparent', color: 'var(--ds-gray-12)' },
   '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-mono)', fontSize: '13px', lineHeight: '1.6' },
-  '.cm-content': { padding: '12px 8px', caretColor: 'var(--accent)' },
-  '.cm-gutters': { backgroundColor: 'var(--paper-3)', borderRight: '1px solid var(--rule)', color: 'var(--ink-3)' },
-  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 14px', minWidth: '38px' },
-  '.cm-activeLineGutter': { backgroundColor: 'var(--paper-2)', color: 'var(--ink-2)' },
+  '.cm-content': { padding: '12px 4px', caretColor: 'var(--ds-accent-11)' },
+  '.cm-gutters': { backgroundColor: 'transparent', border: 'none', color: 'var(--ds-gray-10)' },
+  '.cm-lineNumbers .cm-gutterElement': { padding: '0 6px 0 14px', minWidth: '34px' },
+  '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ds-gray-12)' },
   '.cm-line': { padding: '0 8px' },
-  '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--accent-soft) 55%, transparent)' },
-  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent)' },
-  '.cm-selectionBackground, ::selection': { backgroundColor: 'var(--accent-soft) !important' },
+  '.cm-activeLine': { backgroundColor: 'var(--ds-gray-a2)' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--ds-accent-11)', borderLeftWidth: '1.5px' },
+  '.cm-selectionBackground, ::selection': { backgroundColor: 'var(--ds-accent-a4) !important' },
   '&.cm-focused': { outline: 'none' },
 });
 

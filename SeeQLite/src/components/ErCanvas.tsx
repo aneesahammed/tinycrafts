@@ -367,7 +367,6 @@ export function ErCanvas({ catalog, objectFilter, selectedTableName = null, onOb
     <div className="er-layout">
       <div className="er-diagram">
         <div className="er-toolbar" role="toolbar" aria-label="Diagram controls">
-          <span className="label">DIAGRAM</span>
           <span className="er-scope">{objectScope} · {relations.length} relation{relations.length === 1 ? '' : 's'}</span>
           <div className="er-object-filter" role="group" aria-label="Diagram objects">
             {filterOptions.map((option) => <button key={option.value} type="button" aria-pressed={objectFilter === option.value} onClick={() => onObjectFilterChange(option.value)}><span>{option.label}</span><small>{option.count}</small></button>)}
